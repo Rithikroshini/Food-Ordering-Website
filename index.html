@@ -1,0 +1,667 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#087f8c">
+    <title>FOODIE - Food Ordering Website</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">☰</button>
+    <h1 onclick="showPage('home')">🍽️ FOODIE<span>.</span></h1>
+
+    <div class="search-box">
+        <input type="text" id="menuSearch" placeholder="Search delicious food..."
+        onkeydown="if(event.key==='Enter') searchFood()">
+        <button onclick="searchFood()">Search</button>
+    </div>
+
+    <div class="top-actions">
+        <button onclick="toggleLanguage()">தமிழ்</button>
+        <button onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+        <button onclick="showPage('wishlist')">❤️</button>
+        <button onclick="showPage('cart')">🛒 <span id="cartCount">0</span></button>
+    </div>
+</header>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+    <h4>MAIN MENU</h4>
+    <a onclick="showPage('home')">🏠 Home</a>
+    <a onclick="showPage('menu')">🍽️ Explore Foods</a>
+    <a onclick="showPage('wishlist')">❤️ Wishlist</a>
+    <a onclick="showPage('cart')">🛒 My Cart</a>
+    <a onclick="showPage('orders')">📦 My Orders</a>
+
+    <h4>SMART FEATURES</h4>
+    <a onclick="showPage('recommend')">🤖 AI Recommendation</a>
+    <a onclick="showPage('group')">👥 Group Ordering</a>
+    <a onclick="showPage('rewards')">🏆 Foodie Rewards</a>
+    <a onclick="showPage('nutrition')">🥗 Nutrition Explorer</a>
+    <a onclick="showPage('scratch')">🎁 Scratch & Win</a>
+    <a onclick="showPage('pantry')">🧺 Smart Pantry</a>
+    <a onclick="showPage('reservation')">🍴 Reservation</a>
+    <a onclick="showPage('schedule')">🕒 Scheduled Orders</a>
+    <a onclick="showPage('analytics')">📊 Analytics</a>
+    <a onclick="showPage('assistant')">💬 Chatbot</a>
+    <a onclick="showPage('locator')">📍 Restaurant Locator</a>
+    <a onclick="showPage('about')">ℹ️ About Us</a>
+    <a onclick="showPage('contact')">📞 Contact Us</a>
+    <a onclick="showPage('compare')">⚖️ Food Comparator</a>
+</aside>
+
+<main class="main-content">
+
+<!-- HOME PAGE -->
+<section id="home" class="page active">
+
+    <div class="hero">
+        <div>
+            <span class="hero-tag">FRESH • TASTY • DELICIOUS</span>
+            <h2>Delicious Food,<br>Made for Your Happiness!</h2>
+            <p>Discover your favourite meals with FOODIE.</p>
+            <button onclick="showPage('menu')">Explore Foods →</button>
+        </div>
+        <div class="hero-emoji">🍔</div>
+    </div>
+
+    <!-- FEATURED RESTAURANT -->
+    <div class="home-restaurant">
+        <span class="hero-tag">WELCOME TO OUR RESTAURANT</span>
+
+        <h2>🍽️ FOODIE Spice Garden</h2>
+
+        <img
+            src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1000"
+            alt="Restaurant interior"
+            class="restaurant-image"
+        >
+
+        <h3>Fresh • Tasty • Delicious</h3>
+
+        <p>Enjoy delicious meals with your family and friends!</p>
+
+        <p>📍 <strong>Location:</strong> Gandhipuram, Coimbatore, Tamil Nadu</p>
+
+        <p>🍛 <strong>Cuisine:</strong> South Indian, North Indian & Chinese</p>
+
+        <p>🕒 <strong>Opening Hours:</strong> 10:00 AM – 10:00 PM</p>
+
+        <p>⭐ <strong>Restaurant:</strong> FOODIE Spice Garden</p>
+
+        <small>Demo restaurant created for the FOODIE website project.</small>
+
+        <div class="restaurant-actions">
+            <button onclick="showPage('menu')">🍽️ Explore Menu</button>
+            <button onclick="showPage('reservation')">🍴 Reserve Table</button>
+            <button onclick="showPage('locator')">📍 View Location</button>
+        </div>
+    </div>
+
+    <h2>Popular Choices</h2>
+    <div class="food-grid" id="homeFoods"></div>
+
+</section>
+
+<!-- EXPLORE FOODS -->
+<section id="menu" class="page">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">FIND YOUR FAVOURITE</span>
+            <h2>Explore All Foods</h2>
+        </div>
+        <span class="result-badge" id="menuStatus">0 food items</span>
+    </div>
+
+    <div class="filter-row">
+        <input id="menuSearch2" placeholder="Search food..."
+        oninput="syncSearch(this.value)">
+
+        <select id="categoryFilter" onchange="renderMenu()">
+            <option value="All">All Categories</option>
+            <option>Chicken</option>
+            <option>Vegetarian</option>
+            <option>Dessert</option>
+            <option>Seafood</option>
+            <option>Drinks</option>
+            <option>Egg</option>
+        </select>
+    </div>
+
+    <h3 class="category-title">Browse Categories</h3>
+
+    <div class="category-grid">
+        <button onclick="loadCategory('All')">🍽️ All Foods</button>
+        <button onclick="loadCategory('Chicken')">🍗 Chicken</button>
+        <button onclick="loadCategory('Vegetarian')">🥗 Vegetarian</button>
+        <button onclick="loadCategory('Dessert')">🍰 Desserts</button>
+        <button onclick="loadCategory('Seafood')">🐟 Seafood</button>
+        <button onclick="loadCategory('Drinks')">🥤 Drinks</button>
+        <button onclick="loadCategory('Egg')">🥚 Egg</button>
+    </div>
+
+    <div class="food-grid" id="menuFoods"></div>
+</section>
+
+<!-- WISHLIST -->
+<section id="wishlist" class="page">
+    <h2>My Wishlist ❤️</h2>
+    <div class="food-grid" id="wishlistFoods"></div>
+</section>
+
+<!-- CART -->
+<section id="cart" class="page">
+    <h2>My Shopping Cart 🛒</h2>
+    <div id="cartItems"></div>
+    <h3 class="cart-total">Total: <span id="cartTotal">₹0</span></h3>
+    <button onclick="placeOrder()">Place Order</button>
+</section>
+
+<!-- ORDERS -->
+<section id="orders" class="page">
+    <h2>My Orders</h2>
+    <div id="orderList"></div>
+</section>
+
+<!-- AI RECOMMENDATION -->
+<section id="recommend" class="page">
+    <h2>AI Food Recommendation 🤖</h2>
+    <p>Select your food preference</p>
+
+    <select id="moodChoice">
+        <option value="spicy">Spicy</option>
+        <option value="sweet">Sweet</option>
+        <option value="healthy">Vegetarian</option>
+    </select>
+
+    <button onclick="getRecommendation()">Recommend Food</button>
+    <div id="recommendResult" class="food-grid"></div>
+</section>
+
+<!-- GROUP ORDERING -->
+<section id="group" class="page">
+    <h2>Group Food Ordering 👥</h2>
+    <input id="groupName" placeholder="Group Name">
+    <input id="memberName" placeholder="Member Name">
+    <button onclick="addMember()">Add Member</button>
+    <div id="groupResult"></div>
+</section>
+
+<!-- REWARDS -->
+<section id="rewards" class="page">
+    <h2>Foodie Rewards 🏆</h2>
+    <h3>Your Points: <span id="pointsBalance">0</span></h3>
+    <p>Earn 10 points for every demo order.</p>
+    <button onclick="redeemReward()">Redeem 50 Points</button>
+    <p id="rewardMessage"></p>
+</section>
+
+<!-- NUTRITION -->
+<section id="nutrition" class="page">
+    <h2>Nutrition Explorer 🥗</h2>
+    <p>Enter a food name to explore its approximate nutrition values.</p>
+
+    <div class="nutrition-search">
+        <input id="nutritionFood" placeholder="Example: Chicken Biryani"
+        onkeydown="if(event.key==='Enter') showNutrition()">
+
+        <button onclick="showNutrition()">Explore</button>
+    </div>
+
+    <div id="nutritionResult" class="nutrition-result"></div>
+</section>
+
+<!-- SCRATCH AND WIN -->
+<section id="scratch" class="page">
+    <h2>Scratch & Win 🎁</h2>
+
+    <div class="scratch-card">
+        <h3 id="scratchPrize">Your Surprise!</h3>
+        <button onclick="scratchWin()">Reveal Prize</button>
+    </div>
+
+    <p id="scratchMessage"></p>
+</section>
+
+<!-- SMART PANTRY -->
+<section id="pantry" class="page">
+    <h2>Smart Pantry 🧺</h2>
+
+    <input id="pantryName" placeholder="Food item">
+    <input id="pantryExpiry" type="date">
+
+    <button onclick="addPantry()">Add Item</button>
+    <div id="pantryList"></div>
+</section>
+
+<!-- RESERVATION -->
+<section id="reservation" class="page">
+    <h2>Restaurant Table Reservation 🍴</h2>
+
+    <div class="restaurant-mini-card">
+        <h3>🍽️ FOODIE Spice Garden</h3>
+        <p>📍 Gandhipuram, Coimbatore</p>
+        <p>🕒 10:00 AM – 10:00 PM</p>
+    </div>
+
+    <input id="guestName" placeholder="Your Name">
+    <input id="guestCount" type="number" min="1" placeholder="Guests">
+    <input id="bookingDate" type="date">
+    <input id="bookingTime" type="time">
+
+    <button onclick="reserveTable()">Reserve Table</button>
+
+    <p id="bookingResult"></p>
+    <div id="bookingList"></div>
+</section>
+
+<!-- SCHEDULED ORDERS -->
+<section id="schedule" class="page">
+    <h2>Scheduled Orders 🕒</h2>
+
+    <input id="scheduledFood" placeholder="Food Name">
+    <input id="scheduledDate" type="date">
+    <input id="scheduledTime" type="time">
+
+    <button onclick="addSchedule()">Schedule Order</button>
+    <div id="scheduleList"></div>
+</section>
+
+<!-- ANALYTICS -->
+<section id="analytics" class="page">
+    <h2>Analytics Dashboard 📊</h2>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            Orders
+            <h2 id="statOrders">0</h2>
+        </div>
+
+        <div class="stat-card">
+            Spending
+            <h2 id="statSpend">₹0</h2>
+        </div>
+
+        <div class="stat-card">
+            Items
+            <h2 id="statItems">0</h2>
+        </div>
+
+        <div class="stat-card">
+            Points
+            <h2 id="statPoints">0</h2>
+        </div>
+    </div>
+</section>
+
+<!-- CHATBOT -->
+<section id="assistant" class="page">
+    <h2>FOODIE Chatbot 💬</h2>
+
+    <p class="helper-text">
+        Ask about food prices, menu, cart, orders and more.
+    </p>
+
+    <div id="chatMessages" class="chat-box">
+        <p class="bot-message">
+            <b>FOODIE:</b> Hello! Ask me something like "Chicken Biryani cost evlo?"
+        </p>
+    </div>
+
+    <div class="chat-input">
+        <input id="chatInput" placeholder="Type your message..."
+        onkeydown="if(event.key==='Enter') sendChat()">
+
+        <button onclick="sendChat()">Send</button>
+    </div>
+</section>
+
+<!-- RESTAURANT LOCATOR -->
+<section id="locator" class="page">
+    <h2>📍 Restaurant Locator</h2>
+
+    <div class="restaurant-card">
+        <div class="restaurant-banner">
+            <div class="restaurant-icon">🍽️</div>
+
+            <div>
+                <span class="restaurant-tag">WELCOME TO</span>
+                <h2>FOODIE Spice Garden</h2>
+                <p>Fresh • Tasty • Delicious</p>
+            </div>
+        </div>
+
+        <div class="restaurant-details">
+            <h3>About Our Restaurant</h3>
+
+            <p>
+                Enjoy delicious South Indian, North Indian and Chinese
+                dishes at FOODIE Spice Garden.
+            </p>
+
+            <div class="restaurant-detail">
+                <span>📍 Location</span>
+                <strong>Gandhipuram, Coimbatore, Tamil Nadu</strong>
+            </div>
+
+            <div class="restaurant-detail">
+                <span>🍛 Cuisine</span>
+                <strong>South Indian, North Indian & Chinese</strong>
+            </div>
+
+            <div class="restaurant-detail">
+                <span>🕒 Opening Hours</span>
+                <strong>10:00 AM – 10:00 PM</strong>
+            </div>
+
+            <div class="restaurant-detail">
+                <span>⭐ Restaurant</span>
+                <strong>FOODIE Spice Garden</strong>
+            </div>
+
+            <button onclick="getDirections()">📍 Get Directions</button>
+        </div>
+    </div>
+
+    <h3 class="map-heading">Find Our Restaurant</h3>
+
+    <p class="helper-text">
+        Map showing the approximate Gandhipuram area in Coimbatore.
+    </p>
+
+    <iframe id="mapFrame"
+        title="FOODIE Spice Garden location map"
+        src="https://www.openstreetmap.org/export/embed.html?bbox=76.955%2C11.008%2C76.980%2C11.030&layer=mapnik&marker=11.019%2C76.967"
+        width="100%"
+        height="400"
+        loading="lazy">
+    </iframe>
+
+    <p class="map-note">
+        Map data © OpenStreetMap contributors.
+        This is an approximate area marker for the demo restaurant.
+    </p>
+
+    <h3 class="map-heading">Search Other Locations</h3>
+
+    <div class="map-search">
+        <input id="mapPlace" placeholder="Example: Restaurants in Coimbatore"
+        onkeydown="if(event.key==='Enter') searchMap()">
+
+        <button onclick="searchMap()">Find Location</button>
+    </div>
+
+    <p id="mapStatus" class="map-status">
+        FOODIE Spice Garden – Gandhipuram, Coimbatore.
+    </p>
+</section>
+
+<!-- ABOUT US -->
+<section id="about" class="page info-page">
+
+    <div class="info-hero">
+        <span class="eyebrow">OUR STORY • OUR PASSION</span>
+
+        <h2>About FOODIE Spice Garden 🍽️</h2>
+
+        <p>
+            Good food brings people together. FOODIE Spice Garden is a
+            demo restaurant concept created to make discovering meals,
+            ordering food and planning a dining experience simple and enjoyable.
+        </p>
+    </div>
+
+    <div class="info-copy">
+        <h2>Welcome to Our Restaurant</h2>
+
+        <p>
+            At <strong>FOODIE Spice Garden</strong>, our idea is to celebrate
+            flavour and offer a menu inspired by South Indian, North Indian
+            and Chinese cuisine. Whether you are exploring familiar favourites
+            or trying something new, our FOODIE website helps you browse dishes
+            and discover meal ideas.
+        </p>
+    </div>
+
+    <div class="info-grid">
+        <div class="info-card">
+            <div class="info-icon">❤️</div>
+            <h3>Our Mission</h3>
+            <p>
+                To make food discovery convenient and enjoyable through
+                a simple, user-friendly food ordering experience.
+            </p>
+        </div>
+
+        <div class="info-card">
+            <div class="info-icon">🌟</div>
+            <h3>Our Vision</h3>
+            <p>
+                To bring people together through a varied menu,
+                easy-to-use digital features and a love for good food.
+            </p>
+        </div>
+
+        <div class="info-card">
+            <div class="info-icon">🍛</div>
+            <h3>Our Cuisine</h3>
+            <p>
+                Explore South Indian, North Indian and Chinese-inspired
+                food choices in one place.
+            </p>
+        </div>
+    </div>
+
+    <h2>Why Explore FOODIE?</h2>
+
+    <div class="info-grid">
+        <div class="info-card">
+            <h3>🍽️ Variety of Foods</h3>
+            <p>Browse food categories and search for dishes you enjoy.</p>
+        </div>
+
+        <div class="info-card">
+            <h3>🛒 Easy Ordering</h3>
+            <p>Add favourites to your cart and manage demo orders in one place.</p>
+        </div>
+
+        <div class="info-card">
+            <h3>🏆 Smart Features</h3>
+            <p>
+                Explore wishlist, rewards, nutrition, reservations
+                and other website features.
+            </p>
+        </div>
+    </div>
+
+    <div class="info-card">
+        <h3>📍 Visit Our Restaurant</h3>
+
+        <p>
+            <strong>FOODIE Spice Garden</strong><br>
+            Gandhipuram, Coimbatore, Tamil Nadu, India
+        </p>
+
+        <p><strong>Opening Hours:</strong> 10:00 AM – 10:00 PM</p>
+
+        <button class="info-action" onclick="showPage('locator')">
+            View Restaurant Location
+        </button>
+    </div>
+
+    <p class="contact-note">
+        Project note: FOODIE Spice Garden is presented as a demo restaurant
+        for this website project. The details on this page are sample project content.
+    </p>
+</section>
+
+<!-- CONTACT US -->
+<section id="contact" class="page info-page">
+
+    <div class="info-hero">
+        <span class="eyebrow">WE WOULD LOVE TO HEAR FROM YOU</span>
+
+        <h2>Contact FOODIE 📞</h2>
+
+        <p>
+            Have a question about the menu, an order or a table reservation?
+            Use the contact details below or send a message through the
+            demo contact form.
+        </p>
+    </div>
+
+    <div class="contact-layout">
+
+        <div class="contact-card">
+            <h3>Restaurant Information</h3>
+
+            <div class="contact-item">
+                <span>📍</span>
+                <div>
+                    <strong>Address</strong>
+                    Gandhipuram, Coimbatore, Tamil Nadu, India
+                </div>
+            </div>
+
+            <div class="contact-item">
+                <span>🕒</span>
+                <div>
+                    <strong>Opening Hours</strong>
+                    Every day · 10:00 AM – 10:00 PM
+                </div>
+            </div>
+
+            <div class="contact-item">
+                <span>🍛</span>
+                <div>
+                    <strong>Cuisine</strong>
+                    South Indian, North Indian & Chinese
+                </div>
+            </div>
+
+            <div class="contact-item">
+                <span>📞</span>
+                <div>
+                    <strong>Phone</strong>
+                    <span>Phone number to be added</span>
+                </div>
+            </div>
+
+            <div class="contact-item">
+                <span>✉️</span>
+                <div>
+                    <strong>Email</strong>
+                    <span>Email address to be added</span>
+                </div>
+            </div>
+
+            <p class="contact-note">
+                Phone number and email are left as placeholders because
+                verified contact details were not included in the supplied code.
+                Replace them with your restaurant's actual details.
+            </p>
+
+            <button class="info-action" onclick="showPage('locator')">
+                📍 View Location
+            </button>
+        </div>
+
+        <div class="contact-card">
+            <h3>Send Us a Message</h3>
+
+            <form class="contact-form"
+                onsubmit="event.preventDefault(); alert('Thank you! This is a demo contact form. Connect it to a backend or email service to receive messages.'); this.reset();">
+
+                <input type="text"
+                    name="name"
+                    placeholder="Your Name"
+                    aria-label="Your Name"
+                    required>
+
+                <input type="email"
+                    name="email"
+                    placeholder="Your Email"
+                    aria-label="Your Email"
+                    required>
+
+                <input type="text"
+                    name="subject"
+                    placeholder="Subject"
+                    aria-label="Subject"
+                    required>
+
+                <textarea
+                    name="message"
+                    placeholder="Write your message..."
+                    aria-label="Your Message"
+                    required></textarea>
+
+                <button type="submit">Send Message</button>
+            </form>
+
+            <p class="contact-note">
+                This form is a front-end demo only. It displays a confirmation
+                message but does not send or store messages.
+            </p>
+        </div>
+
+    </div>
+</section>
+
+<!-- FOOD COMPARATOR -->
+<section id="compare" class="page">
+    <h2>Food Comparator ⚖️</h2>
+
+    <select id="foodA"></select>
+    <select id="foodB"></select>
+
+    <button onclick="compareFood()">Compare Foods</button>
+
+    <div id="compareResult"></div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="foodie-footer">
+
+    <div>
+        <h3>🍽️ FOODIE.</h3>
+        <p>
+            FOODIE Spice Garden — discover delicious South Indian,
+            North Indian and Chinese-inspired food.
+        </p>
+    </div>
+
+    <div>
+        <h4>Quick Links</h4>
+        <a onclick="showPage('home')">Home</a>
+        <a onclick="showPage('menu')">Explore Foods</a>
+        <a onclick="showPage('about')">About Us</a>
+        <a onclick="showPage('contact')">Contact Us</a>
+    </div>
+
+    <div>
+        <h4>Restaurant Details</h4>
+        <p>📍 Gandhipuram, Coimbatore, Tamil Nadu, India</p>
+        <p>🕒 10:00 AM – 10:00 PM</p>
+        <p>🍛 South Indian • North Indian • Chinese</p>
+    </div>
+
+    <div class="footer-bottom">
+        © 2026 FOODIE Spice Garden. Demo website project. All rights reserved.
+    </div>
+
+</footer>
+
+<div id="toast" class="toast"></div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
