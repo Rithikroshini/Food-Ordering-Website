@@ -4,662 +4,831 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#087f8c">
-    <title>FOODIE - Food Ordering Website</title>
+    <meta name="description" content="FOODIE - Explore delicious food, manage your cart and enjoy a smart food ordering demo.">
+    <title>FOODIE | Food Ordering Website</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-<header class="topbar">
-    <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">☰</button>
-    <h1 onclick="showPage('home')">🍽️ FOODIE<span>.</span></h1>
+<!-- ================= HEADER ================= -->
 
-    <div class="search-box">
-        <input type="text" id="menuSearch" placeholder="Search delicious food..."
-        onkeydown="if(event.key==='Enter') searchFood()">
-        <button onclick="searchFood()">Search</button>
+<header class="header">
+
+    <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Open menu">☰</button>
+
+    <a href="#" class="logo" onclick="showPage('home')">
+        🍔 FOODIE
+    </a>
+
+    <div class="header-search">
+        <input
+            type="search"
+            id="menuSearch"
+            placeholder="Search your favourite food"
+            data-en-placeholder="Search your favourite food"
+            data-ta-placeholder="உங்களுக்கு பிடித்த உணவைத் தேடுங்கள்"
+        >
+        <button onclick="searchFood()">🔍</button>
     </div>
 
-    <div class="top-actions">
-        <button onclick="toggleLanguage()">தமிழ்</button>
-        <button onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
-        <button onclick="showPage('wishlist')">❤️</button>
-        <button onclick="showPage('cart')">🛒 <span id="cartCount">0</span></button>
+    <div class="header-actions">
+
+        <button id="languageBtn" onclick="toggleLanguage()">தமிழ்</button>
+
+        <button id="themeBtn" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+
+        <button class="header-cart" onclick="showPage('cart')">
+            🛒 <span id="cartCount">0</span>
+        </button>
+
     </div>
+
 </header>
 
-<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 
-<aside class="sidebar" id="sidebar">
-    <h4>MAIN MENU</h4>
-    <a onclick="showPage('home')">🏠 Home</a>
-    <a onclick="showPage('menu')">🍽️ Explore Foods</a>
-    <a onclick="showPage('wishlist')">❤️ Wishlist</a>
-    <a onclick="showPage('cart')">🛒 My Cart</a>
-    <a onclick="showPage('orders')">📦 My Orders</a>
+<!-- ================= SIDEBAR OVERLAY ================= -->
 
-    <h4>SMART FEATURES</h4>
-    <a onclick="showPage('recommend')">🤖 AI Recommendation</a>
-    <a onclick="showPage('group')">👥 Group Ordering</a>
-    <a onclick="showPage('rewards')">🏆 Foodie Rewards</a>
-    <a onclick="showPage('nutrition')">🥗 Nutrition Explorer</a>
-    <a onclick="showPage('scratch')">🎁 Scratch & Win</a>
-    <a onclick="showPage('pantry')">🧺 Smart Pantry</a>
-    <a onclick="showPage('reservation')">🍴 Reservation</a>
-    <a onclick="showPage('schedule')">🕒 Scheduled Orders</a>
-    <a onclick="showPage('analytics')">📊 Analytics</a>
-    <a onclick="showPage('assistant')">💬 Chatbot</a>
-    <a onclick="showPage('locator')">📍 Restaurant Locator</a>
-    <a onclick="showPage('about')">ℹ️ About Us</a>
-    <a onclick="showPage('contact')">📞 Contact Us</a>
-    <a onclick="showPage('compare')">⚖️ Food Comparator</a>
+<div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+
+<!-- ================= SIDEBAR ================= -->
+
+<aside id="sidebar" class="sidebar">
+
+    <div class="sidebar-header">
+        <h2>🍔 FOODIE</h2>
+        <p data-en="Your favourite food destination" data-ta="உங்கள் விருப்பமான உணவு உலகம்">
+            Your favourite food destination
+        </p>
+    </div>
+
+    <nav class="sidebar-nav">
+
+        <button onclick="showPage('home')" data-en="🏠 Home" data-ta="🏠 முகப்பு">🏠 Home</button>
+
+        <button onclick="showPage('menu')" data-en="🍽️ Menu" data-ta="🍽️ உணவு பட்டியல்">🍽️ Menu</button>
+
+        <button onclick="showPage('wishlist')" data-en="❤️ Wishlist" data-ta="❤️ விருப்பப்பட்டியல்">❤️ Wishlist</button>
+
+        <button onclick="showPage('cart')" data-en="🛒 Cart" data-ta="🛒 கூடை">🛒 Cart</button>
+
+        <button onclick="showPage('orders')" data-en="📦 Orders" data-ta="📦 ஆர்டர்கள்">📦 Orders</button>
+
+        <button onclick="showPage('recommendation')" data-en="✨ AI Recommendation" data-ta="✨ உணவு பரிந்துரை">✨ AI Recommendation</button>
+
+        <button onclick="showPage('group')" data-en="👥 Group Ordering" data-ta="👥 குழு ஆர்டர்">👥 Group Ordering</button>
+
+        <button onclick="showPage('rewards')" data-en="🎁 Rewards" data-ta="🎁 வெகுமதிகள்">🎁 Rewards</button>
+
+        <button onclick="showPage('nutrition')" data-en="🥗 Nutrition Explorer" data-ta="🥗 ஊட்டச்சத்து விவரங்கள்">🥗 Nutrition Explorer</button>
+
+        <button onclick="showPage('scratch')" data-en="🎯 Scratch & Win" data-ta="🎯 சுரண்டி வெல்லுங்கள்">🎯 Scratch & Win</button>
+
+        <button onclick="showPage('pantry')" data-en="🧺 Smart Pantry" data-ta="🧺 ஸ்மார்ட் சமையலறை">🧺 Smart Pantry</button>
+
+        <button onclick="showPage('reservation')" data-en="🪑 Table Reservation" data-ta="🪑 மேசை முன்பதிவு">🪑 Table Reservation</button>
+
+        <button onclick="showPage('schedule')" data-en="⏰ Scheduled Orders" data-ta="⏰ திட்டமிட்ட ஆர்டர்கள்">⏰ Scheduled Orders</button>
+
+        <button onclick="showPage('analytics')" data-en="📊 Analytics" data-ta="📊 புள்ளிவிவரங்கள்">📊 Analytics</button>
+
+        <button onclick="showPage('chatbot')" data-en="💬 Chatbot" data-ta="💬 உதவி மையம்">💬 Chatbot</button>
+
+        <button onclick="showPage('locator')" data-en="📍 Restaurant Locator" data-ta="📍 உணவக இருப்பிடம்">📍 Restaurant Locator</button>
+
+        <button onclick="showPage('comparator')" data-en="⚖️ Food Comparator" data-ta="⚖️ உணவு ஒப்பீடு">⚖️ Food Comparator</button>
+
+        <button onclick="showPage('about')" data-en="ℹ️ About" data-ta="ℹ️ எங்களைப் பற்றி">ℹ️ About</button>
+
+        <button onclick="showPage('contact')" data-en="📞 Contact" data-ta="📞 தொடர்பு">📞 Contact</button>
+
+        <button onclick="showPage('privacy')" data-en="🔒 Privacy Policy" data-ta="🔒 தனியுரிமைக் கொள்கை">🔒 Privacy Policy</button>
+
+    </nav>
+
+    <div class="sidebar-footer">
+        <p data-en="Made with ❤️ for food lovers" data-ta="உணவு விரும்பிகளுக்காக ❤️ உருவாக்கப்பட்டது">
+            Made with ❤️ for food lovers
+        </p>
+    </div>
+
 </aside>
+
+
+<!-- ================= MAIN CONTENT ================= -->
 
 <main class="main-content">
 
-<!-- HOME PAGE -->
+
+<!-- ================= HOME PAGE ================= -->
+
 <section id="home" class="page active">
 
-    <div class="hero">
-        <div>
-            <span class="hero-tag">FRESH • TASTY • DELICIOUS</span>
-            <h2>Delicious Food,<br>Made for Your Happiness!</h2>
-            <p>Discover your favourite meals with FOODIE.</p>
-            <button onclick="showPage('menu')">Explore Foods →</button>
+    <div class="hero-section">
+
+        <div class="hero-content">
+
+            <span class="hero-tag" data-en="Welcome to FOODIE" data-ta="FOODIE-க்கு வரவேற்கிறோம்">
+                Welcome to FOODIE
+            </span>
+
+            <h1 data-en="Delicious Food, Delivered With Love!" data-ta="அன்புடன் சுவையான உணவுகள்!">
+                Delicious Food, Delivered With Love!
+            </h1>
+
+            <p data-en="Discover amazing flavours and explore your favourite dishes." data-ta="அற்புதமான சுவைகளையும் உங்களுக்கு பிடித்த உணவுகளையும் கண்டறியுங்கள்.">
+                Discover amazing flavours and explore your favourite dishes.
+            </p>
+
+            <button onclick="showPage('menu')" data-en="Explore Menu →" data-ta="உணவு பட்டியலைப் பாருங்கள் →">
+                Explore Menu →
+            </button>
+
         </div>
-        <div class="hero-emoji">🍔</div>
+
+        <div class="hero-image">
+            <img
+                src="https://images.unsplash.com/photo-1547592180-85f173990554?w=900"
+                alt="Delicious food"
+            >
+        </div>
+
     </div>
 
-    <!-- FEATURED RESTAURANT -->
-    <div class="home-restaurant">
-        <span class="hero-tag">WELCOME TO OUR RESTAURANT</span>
 
-        <h2>🍽️ FOODIE Spice Garden</h2>
-
-        <img
-            src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1000"
-            alt="Restaurant interior"
-            class="restaurant-image"
-        >
-
-        <h3>Fresh • Tasty • Delicious</h3>
-
-        <p>Enjoy delicious meals with your family and friends!</p>
-
-        <p>📍 <strong>Location:</strong> Gandhipuram, Coimbatore, Tamil Nadu</p>
-
-        <p>🍛 <strong>Cuisine:</strong> South Indian, North Indian & Chinese</p>
-
-        <p>🕒 <strong>Opening Hours:</strong> 10:00 AM – 10:00 PM</p>
-
-        <p>⭐ <strong>Restaurant:</strong> FOODIE Spice Garden</p>
-
-        <small>Demo restaurant created for the FOODIE website project.</small>
-
-        <div class="restaurant-actions">
-            <button onclick="showPage('menu')">🍽️ Explore Menu</button>
-            <button onclick="showPage('reservation')">🍴 Reserve Table</button>
-            <button onclick="showPage('locator')">📍 View Location</button>
-        </div>
-    </div>
-
-    <h2>Popular Choices</h2>
-    <div class="food-grid" id="homeFoods"></div>
-
-</section>
-
-<!-- EXPLORE FOODS -->
-<section id="menu" class="page">
     <div class="section-heading">
         <div>
-            <span class="eyebrow">FIND YOUR FAVOURITE</span>
-            <h2>Explore All Foods</h2>
+            <h2 data-en="Popular Foods" data-ta="பிரபலமான உணவுகள்">Popular Foods</h2>
+            <p data-en="Explore our delicious collection" data-ta="எங்கள் சுவையான உணவுகளைப் பாருங்கள்">Explore our delicious collection</p>
         </div>
-        <span class="result-badge" id="menuStatus">0 food items</span>
+
+        <button onclick="showPage('menu')" data-en="View All →" data-ta="அனைத்தையும் பார்க்க →">
+            View All →
+        </button>
     </div>
 
-    <div class="filter-row">
-        <input id="menuSearch2" placeholder="Search food..."
-        oninput="syncSearch(this.value)">
+    <div id="homeFoods" class="food-grid"></div>
 
-        <select id="categoryFilter" onchange="renderMenu()">
-            <option value="All">All Categories</option>
-            <option>Chicken</option>
-            <option>Vegetarian</option>
-            <option>Dessert</option>
-            <option>Seafood</option>
-            <option>Drinks</option>
-            <option>Egg</option>
-        </select>
-    </div>
-
-    <h3 class="category-title">Browse Categories</h3>
-
-    <div class="category-grid">
-        <button onclick="loadCategory('All')">🍽️ All Foods</button>
-        <button onclick="loadCategory('Chicken')">🍗 Chicken</button>
-        <button onclick="loadCategory('Vegetarian')">🥗 Vegetarian</button>
-        <button onclick="loadCategory('Dessert')">🍰 Desserts</button>
-        <button onclick="loadCategory('Seafood')">🐟 Seafood</button>
-        <button onclick="loadCategory('Drinks')">🥤 Drinks</button>
-        <button onclick="loadCategory('Egg')">🥚 Egg</button>
-    </div>
-
-    <div class="food-grid" id="menuFoods"></div>
 </section>
 
-<!-- WISHLIST -->
+
+<!-- ================= MENU PAGE ================= -->
+
+<section id="menu" class="page">
+
+    <div class="page-heading">
+        <h1 data-en="Our Food Menu 🍽️" data-ta="எங்கள் உணவு பட்டியல் 🍽️">Our Food Menu 🍽️</h1>
+        <p data-en="Choose your favourite food" data-ta="உங்களுக்கு பிடித்த உணவைத் தேர்ந்தெடுக்கவும்">Choose your favourite food</p>
+    </div>
+
+    <div class="menu-controls">
+
+        <input
+            type="search"
+            id="menuSearch2"
+            placeholder="Search food..."
+            data-en-placeholder="Search food..."
+            data-ta-placeholder="உணவைத் தேடுங்கள்..."
+        >
+
+        <div class="category-buttons">
+
+            <button onclick="loadCategory('All')" data-en="All" data-ta="அனைத்தும்">All</button>
+
+            <button onclick="loadCategory('Chicken')" data-en="Chicken" data-ta="கோழி">Chicken</button>
+
+            <button onclick="loadCategory('Vegetarian')" data-en="Vegetarian" data-ta="சைவம்">Vegetarian</button>
+
+            <button onclick="loadCategory('Seafood')" data-en="Seafood" data-ta="கடல் உணவு">Seafood</button>
+
+            <button onclick="loadCategory('Dessert')" data-en="Dessert" data-ta="இனிப்பு">Dessert</button>
+
+        </div>
+
+    </div>
+
+    <p id="menuStatus"></p>
+
+    <div id="menuFoods" class="food-grid"></div>
+
+</section>
+
+
+<!-- ================= WISHLIST ================= -->
+
 <section id="wishlist" class="page">
-    <h2>My Wishlist ❤️</h2>
-    <div class="food-grid" id="wishlistFoods"></div>
-</section>
 
-<!-- CART -->
-<section id="cart" class="page">
-    <h2>My Shopping Cart 🛒</h2>
-    <div id="cartItems"></div>
-    <h3 class="cart-total">Total: <span id="cartTotal">₹0</span></h3>
-    <button onclick="placeOrder()">Place Order</button>
-</section>
-
-<!-- ORDERS -->
-<section id="orders" class="page">
-    <h2>My Orders</h2>
-    <div id="orderList"></div>
-</section>
-
-<!-- AI RECOMMENDATION -->
-<section id="recommend" class="page">
-    <h2>AI Food Recommendation 🤖</h2>
-    <p>Select your food preference</p>
-
-    <select id="moodChoice">
-        <option value="spicy">Spicy</option>
-        <option value="sweet">Sweet</option>
-        <option value="healthy">Vegetarian</option>
-    </select>
-
-    <button onclick="getRecommendation()">Recommend Food</button>
-    <div id="recommendResult" class="food-grid"></div>
-</section>
-
-<!-- GROUP ORDERING -->
-<section id="group" class="page">
-    <h2>Group Food Ordering 👥</h2>
-    <input id="groupName" placeholder="Group Name">
-    <input id="memberName" placeholder="Member Name">
-    <button onclick="addMember()">Add Member</button>
-    <div id="groupResult"></div>
-</section>
-
-<!-- REWARDS -->
-<section id="rewards" class="page">
-    <h2>Foodie Rewards 🏆</h2>
-    <h3>Your Points: <span id="pointsBalance">0</span></h3>
-    <p>Earn 10 points for every demo order.</p>
-    <button onclick="redeemReward()">Redeem 50 Points</button>
-    <p id="rewardMessage"></p>
-</section>
-
-<!-- NUTRITION -->
-<section id="nutrition" class="page">
-    <h2>Nutrition Explorer 🥗</h2>
-    <p>Enter a food name to explore its approximate nutrition values.</p>
-
-    <div class="nutrition-search">
-        <input id="nutritionFood" placeholder="Example: Chicken Biryani"
-        onkeydown="if(event.key==='Enter') showNutrition()">
-
-        <button onclick="showNutrition()">Explore</button>
+    <div class="page-heading">
+        <h1 data-en="❤️ My Wishlist" data-ta="❤️ எனது விருப்பப்பட்டியல்">❤️ My Wishlist</h1>
+        <p data-en="Your saved favourite foods" data-ta="நீங்கள் சேமித்த விருப்பமான உணவுகள்">Your saved favourite foods</p>
     </div>
 
-    <div id="nutritionResult" class="nutrition-result"></div>
+    <div id="wishlistItems" class="food-grid"></div>
+
 </section>
 
-<!-- SCRATCH AND WIN -->
+
+<!-- ================= CART ================= -->
+
+<section id="cart" class="page">
+
+    <div class="page-heading">
+        <h1 data-en="🛒 Shopping Cart" data-ta="🛒 உணவு கூடை">🛒 Shopping Cart</h1>
+        <p data-en="Review your selected foods" data-ta="நீங்கள் தேர்ந்தெடுத்த உணவுகளைப் பாருங்கள்">Review your selected foods</p>
+    </div>
+
+    <div class="cart-layout">
+
+        <div id="cartItems" class="cart-items"></div>
+
+        <div class="cart-summary">
+
+            <h2 data-en="Order Summary" data-ta="ஆர்டர் விவரம்">Order Summary</h2>
+
+            <div class="summary-row">
+                <span data-en="Subtotal" data-ta="துணை மொத்தம்">Subtotal</span>
+                <strong id="cartTotalDuplicate">₹0</strong>
+            </div>
+
+            <div class="summary-row">
+                <span data-en="Delivery Fee" data-ta="விநியோகக் கட்டணம்">Delivery Fee</span>
+                <strong>₹0</strong>
+            </div>
+
+            <div class="summary-row total-row">
+                <span data-en="Total" data-ta="மொத்தம்">Total</span>
+                <strong id="cartTotal">₹0</strong>
+            </div>
+
+            <button class="primary-btn" onclick="placeOrder()" data-en="Place Order" data-ta="ஆர்டர் செய்யுங்கள்">
+                Place Order
+            </button>
+
+            <button class="secondary-btn" onclick="showPage('menu')" data-en="Continue Shopping" data-ta="தொடர்ந்து வாங்குங்கள்">
+                Continue Shopping
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= ORDERS ================= -->
+
+<section id="orders" class="page">
+
+    <div class="page-heading">
+        <h1 data-en="📦 My Orders" data-ta="📦 எனது ஆர்டர்கள்">📦 My Orders</h1>
+        <p data-en="View your order history" data-ta="உங்கள் ஆர்டர் வரலாற்றைப் பாருங்கள்">View your order history</p>
+    </div>
+
+    <div id="orderList" class="info-grid"></div>
+
+</section>
+
+
+<!-- ================= AI RECOMMENDATION ================= -->
+
+<section id="recommendation" class="page">
+
+    <div class="page-heading">
+        <h1 data-en="✨ Food Recommendation" data-ta="✨ உணவு பரிந்துரை">✨ Food Recommendation</h1>
+        <p data-en="Find food based on your preference" data-ta="உங்கள் விருப்பத்திற்கு ஏற்ற உணவைக் கண்டறியுங்கள்">Find food based on your preference</p>
+    </div>
+
+    <div class="feature-card">
+
+        <label for="moodChoice" data-en="Choose your preference" data-ta="உங்கள் விருப்பத்தைத் தேர்ந்தெடுக்கவும்">
+            Choose your preference
+        </label>
+
+        <select id="moodChoice">
+            <option value="">Select preference</option>
+            <option value="spicy">Spicy</option>
+            <option value="sweet">Sweet</option>
+            <option value="healthy">Healthy</option>
+            <option value="light">Light Food</option>
+            <option value="vegetarian">Vegetarian</option>
+        </select>
+
+        <button onclick="getRecommendation()" data-en="Get Recommendation" data-ta="பரிந்துரையைப் பெறுங்கள்">
+            Get Recommendation
+        </button>
+
+    </div>
+
+    <div id="recommendResult"></div>
+
+</section>
+
+
+<!-- ================= GROUP ORDERING ================= -->
+
+<section id="group" class="page">
+
+    <div class="page-heading">
+        <h1 data-en="👥 Group Ordering" data-ta="👥 குழு ஆர்டர்">👥 Group Ordering</h1>
+        <p data-en="Create a group and add members" data-ta="குழுவை உருவாக்கி உறுப்பினர்களைச் சேர்க்கவும்">Create a group and add members</p>
+    </div>
+
+    <div class="feature-card">
+
+        <label for="groupName" data-en="Group Name" data-ta="குழுவின் பெயர்">Group Name</label>
+        <input id="groupName" type="text" placeholder="Enter group name">
+
+        <label for="memberName" data-en="Member Name" data-ta="உறுப்பினர் பெயர்">Member Name</label>
+        <input id="memberName" type="text" placeholder="Enter member name">
+
+        <button onclick="addMember()" data-en="Add Member" data-ta="உறுப்பினரைச் சேர்க்கவும்">
+            Add Member
+        </button>
+
+    </div>
+
+    <div id="groupResult" class="info-grid"></div>
+
+</section>
+
+
+<!-- ================= REWARDS ================= -->
+
+<section id="rewards" class="page">
+
+    <div class="page-heading">
+        <h1 data-en="🎁 FOODIE Rewards" data-ta="🎁 FOODIE வெகுமதிகள்">🎁 FOODIE Rewards</h1>
+        <p data-en="Earn points when you place demo orders" data-ta="மாதிரி ஆர்டர்களைச் செய்யும்போது புள்ளிகளைப் பெறுங்கள்">Earn points when you place demo orders</p>
+    </div>
+
+    <div class="reward-card">
+        <h2 data-en="Your Points Balance" data-ta="உங்கள் புள்ளிகள்">Your Points Balance</h2>
+        <h1><span id="pointsBalance">0</span> ⭐</h1>
+        <p data-en="Earn 10 points for each demo order." data-ta="ஒவ்வொரு மாதிரி ஆர்டருக்கும் 10 புள்ளிகள் கிடைக்கும்.">Earn 10 points for each demo order.</p>
+        <button onclick="redeemReward()" data-en="Redeem 50 Points" data-ta="50 புள்ளிகளைப் பயன்படுத்துங்கள்">Redeem 50 Points</button>
+        <p id="rewardMessage"></p>
+    </div>
+
+</section>
+
+
+<!-- ================= NUTRITION ================= -->
+
+<section id="nutrition" class="page">
+
+    <div class="page-heading">
+        <h1 data-en="🥗 Nutrition Explorer" data-ta="🥗 ஊட்டச்சத்து விவரங்கள்">🥗 Nutrition Explorer</h1>
+        <p data-en="Explore approximate nutrition information" data-ta="ஊட்டச்சத்து பற்றிய தோராயமான விவரங்களைப் பாருங்கள்">Explore approximate nutrition information</p>
+    </div>
+
+    <div class="feature-card">
+
+        <label for="nutritionFood" data-en="Select Food" data-ta="உணவைத் தேர்ந்தெடுக்கவும்">Select Food</label>
+
+        <select id="nutritionFood">
+            <option value="">Select food</option>
+            <option value="Chicken Biryani">Chicken Biryani</option>
+            <option value="Veg Fried Rice">Veg Fried Rice</option>
+            <option value="Grilled Chicken">Grilled Chicken</option>
+            <option value="Chocolate Cake">Chocolate Cake</option>
+            <option value="Masala Dosa">Masala Dosa</option>
+        </select>
+
+        <button onclick="showNutrition()" data-en="Explore Nutrition" data-ta="ஊட்டச்சத்து விவரங்களைப் பாருங்கள்">
+            Explore Nutrition
+        </button>
+
+    </div>
+
+    <div id="nutritionResult"></div>
+
+</section>
+
+
+<!-- ================= SCRATCH AND WIN ================= -->
+
 <section id="scratch" class="page">
-    <h2>Scratch & Win 🎁</h2>
+
+    <div class="page-heading">
+        <h1 data-en="🎯 Scratch & Win" data-ta="🎯 சுரண்டி வெல்லுங்கள்">🎯 Scratch & Win</h1>
+        <p data-en="Try your daily demo reward game" data-ta="தினசரி மாதிரி வெகுமதி விளையாட்டை முயற்சிக்கவும்">Try your daily demo reward game</p>
+    </div>
 
     <div class="scratch-card">
-        <h3 id="scratchPrize">Your Surprise!</h3>
-        <button onclick="scratchWin()">Reveal Prize</button>
+
+        <div class="scratch-prize" id="scratchPrize">🎁 ?</div>
+
+        <button onclick="scratchWin()" data-en="Try Your Luck" data-ta="உங்கள் அதிர்ஷ்டத்தை முயற்சிக்கவும்">
+            Try Your Luck
+        </button>
+
+        <p id="scratchMessage"></p>
+
     </div>
 
-    <p id="scratchMessage"></p>
+    <p class="demo-note" data-en="Demo game only. The daily limit is stored in this browser." data-ta="இது மாதிரி விளையாட்டு மட்டுமே. தினசரி வரம்பு இந்த உலாவியில் சேமிக்கப்படுகிறது.">
+        Demo game only. The daily limit is stored in this browser.
+    </p>
+
 </section>
 
-<!-- SMART PANTRY -->
+
+<!-- ================= SMART PANTRY ================= -->
+
 <section id="pantry" class="page">
-    <h2>Smart Pantry 🧺</h2>
 
-    <input id="pantryName" placeholder="Food item">
-    <input id="pantryExpiry" type="date">
-
-    <button onclick="addPantry()">Add Item</button>
-    <div id="pantryList"></div>
-</section>
-
-<!-- RESERVATION -->
-<section id="reservation" class="page">
-    <h2>Restaurant Table Reservation 🍴</h2>
-
-    <div class="restaurant-mini-card">
-        <h3>🍽️ FOODIE Spice Garden</h3>
-        <p>📍 Gandhipuram, Coimbatore</p>
-        <p>🕒 10:00 AM – 10:00 PM</p>
+    <div class="page-heading">
+        <h1 data-en="🧺 Smart Pantry" data-ta="🧺 ஸ்மார்ட் சமையலறை">🧺 Smart Pantry</h1>
+        <p data-en="Manage food items and expiry dates" data-ta="உணவுப் பொருட்கள் மற்றும் காலாவதி தேதிகளை நிர்வகிக்கவும்">Manage food items and expiry dates</p>
     </div>
 
-    <input id="guestName" placeholder="Your Name">
-    <input id="guestCount" type="number" min="1" placeholder="Guests">
-    <input id="bookingDate" type="date">
-    <input id="bookingTime" type="time">
+    <div class="feature-card">
 
-    <button onclick="reserveTable()">Reserve Table</button>
+        <label for="pantryName" data-en="Food Name" data-ta="உணவின் பெயர்">Food Name</label>
+        <input id="pantryName" type="text" placeholder="Enter food name">
 
-    <p id="bookingResult"></p>
-    <div id="bookingList"></div>
+        <label for="pantryExpiry" data-en="Expiry Date" data-ta="காலாவதி தேதி">Expiry Date</label>
+        <input id="pantryExpiry" type="date">
+
+        <button onclick="addPantry()" data-en="Add Pantry Item" data-ta="பொருளைச் சேர்க்கவும்">
+            Add Pantry Item
+        </button>
+
+    </div>
+
+    <div id="pantryList" class="info-grid"></div>
+
 </section>
 
-<!-- SCHEDULED ORDERS -->
+
+<!-- ================= TABLE RESERVATION ================= -->
+
+<section id="reservation" class="page">
+
+    <div class="page-heading">
+        <h1 data-en="🪑 Table Reservation" data-ta="🪑 மேசை முன்பதிவு">🪑 Table Reservation</h1>
+        <p data-en="Submit a demo table reservation" data-ta="மாதிரி மேசை முன்பதிவைச் சமர்ப்பிக்கவும்">Submit a demo table reservation</p>
+    </div>
+
+    <div class="feature-card">
+
+        <label for="guestName" data-en="Your Name" data-ta="உங்கள் பெயர்">Your Name</label>
+        <input id="guestName" type="text" placeholder="Enter your name">
+
+        <label for="guestCount" data-en="Number of Guests" data-ta="விருந்தினர்களின் எண்ணிக்கை">Number of Guests</label>
+        <input id="guestCount" type="number" min="1" max="20" value="2">
+
+        <label for="bookingDate" data-en="Select Date" data-ta="தேதியைத் தேர்ந்தெடுக்கவும்">Select Date</label>
+        <input id="bookingDate" type="date">
+
+        <label for="bookingTime" data-en="Select Time" data-ta="நேரத்தைத் தேர்ந்தெடுக்கவும்">Select Time</label>
+        <input id="bookingTime" type="time">
+
+        <button onclick="reserveTable()" data-en="Reserve Table" data-ta="மேசையை முன்பதிவு செய்யுங்கள்">
+            Reserve Table
+        </button>
+
+        <p id="bookingResult"></p>
+
+    </div>
+
+    <div id="bookingList" class="info-grid"></div>
+
+    <p class="demo-note" data-en="Demo only. No real restaurant booking is made." data-ta="இது மாதிரி வசதி மட்டுமே. உண்மையான உணவக முன்பதிவு செய்யப்படாது.">
+        Demo only. No real restaurant booking is made.
+    </p>
+
+</section>
+
+
+<!-- ================= SCHEDULED ORDERS ================= -->
+
 <section id="schedule" class="page">
-    <h2>Scheduled Orders 🕒</h2>
 
-    <input id="scheduledFood" placeholder="Food Name">
-    <input id="scheduledDate" type="date">
-    <input id="scheduledTime" type="time">
+    <div class="page-heading">
+        <h1 data-en="⏰ Scheduled Orders" data-ta="⏰ திட்டமிட்ட ஆர்டர்கள்">⏰ Scheduled Orders</h1>
+        <p data-en="Save your future food reminders" data-ta="எதிர்கால உணவு நினைவூட்டல்களைச் சேமிக்கவும்">Save your future food reminders</p>
+    </div>
 
-    <button onclick="addSchedule()">Schedule Order</button>
-    <div id="scheduleList"></div>
+    <div class="feature-card">
+
+        <label for="scheduledFood" data-en="Food Name" data-ta="உணவின் பெயர்">Food Name</label>
+        <input id="scheduledFood" type="text" placeholder="Enter food name">
+
+        <label for="scheduledDate" data-en="Select Date" data-ta="தேதியைத் தேர்ந்தெடுக்கவும்">Select Date</label>
+        <input id="scheduledDate" type="date">
+
+        <label for="scheduledTime" data-en="Select Time" data-ta="நேரத்தைத் தேர்ந்தெடுக்கவும்">Select Time</label>
+        <input id="scheduledTime" type="time">
+
+        <button onclick="addSchedule()" data-en="Save Schedule" data-ta="திட்டத்தைச் சேமிக்கவும்">
+            Save Schedule
+        </button>
+
+    </div>
+
+    <div id="scheduleList" class="info-grid"></div>
+
+    <p class="demo-note" data-en="Reminders are saved locally. Orders are not placed automatically." data-ta="நினைவூட்டல்கள் உள்ளூரில் சேமிக்கப்படும். ஆர்டர்கள் தானாகச் செய்யப்படாது.">
+        Reminders are saved locally. Orders are not placed automatically.
+    </p>
+
 </section>
 
-<!-- ANALYTICS -->
-<section id="analytics" class="page">
-    <h2>Analytics Dashboard 📊</h2>
 
-    <div class="stats-grid">
+<!-- ================= ANALYTICS ================= -->
+
+<section id="analytics" class="page">
+
+    <div class="page-heading">
+        <h1 data-en="📊 FOODIE Analytics" data-ta="📊 FOODIE புள்ளிவிவரங்கள்">📊 FOODIE Analytics</h1>
+        <p data-en="Your demo ordering overview" data-ta="உங்கள் மாதிரி ஆர்டர் விவரங்கள்">Your demo ordering overview</p>
+    </div>
+
+    <div class="analytics-grid">
+
         <div class="stat-card">
-            Orders
+            <p data-en="Total Orders" data-ta="மொத்த ஆர்டர்கள்">Total Orders</p>
             <h2 id="statOrders">0</h2>
         </div>
 
         <div class="stat-card">
-            Spending
+            <p data-en="Total Spending" data-ta="மொத்த செலவு">Total Spending</p>
             <h2 id="statSpend">₹0</h2>
         </div>
 
         <div class="stat-card">
-            Items
+            <p data-en="Items Ordered" data-ta="ஆர்டர் செய்த பொருட்கள்">Items Ordered</p>
             <h2 id="statItems">0</h2>
         </div>
 
         <div class="stat-card">
-            Points
+            <p data-en="Reward Points" data-ta="வெகுமதி புள்ளிகள்">Reward Points</p>
             <h2 id="statPoints">0</h2>
         </div>
+
     </div>
+
 </section>
 
-<!-- CHATBOT -->
-<section id="assistant" class="page">
-    <h2>FOODIE Chatbot 💬</h2>
 
-    <p class="helper-text">
-        Ask about food prices, menu, cart, orders and more.
-    </p>
+<!-- ================= CHATBOT ================= -->
 
-    <div id="chatMessages" class="chat-box">
-        <p class="bot-message">
-            <b>FOODIE:</b> Hello! Ask me something like "Chicken Biryani cost evlo?"
-        </p>
+<section id="chatbot" class="page">
+
+    <div class="page-heading">
+        <h1 data-en="💬 FOODIE Assistant" data-ta="💬 FOODIE உதவியாளர்">💬 FOODIE Assistant</h1>
+        <p data-en="Ask questions about our demo website" data-ta="எங்கள் மாதிரி இணையதளத்தைப் பற்றி கேளுங்கள்">Ask questions about our demo website</p>
     </div>
 
-    <div class="chat-input">
-        <input id="chatInput" placeholder="Type your message..."
-        onkeydown="if(event.key==='Enter') sendChat()">
+    <div class="chat-container">
 
-        <button onclick="sendChat()">Send</button>
+        <div id="chatMessages" class="chat-messages">
+
+            <div class="bot-message" data-en="Hello! Welcome to FOODIE. How can I help you?" data-ta="வணக்கம்! FOODIE-க்கு வரவேற்கிறோம். நான் உங்களுக்கு எப்படி உதவலாம்?">
+                Hello! Welcome to FOODIE. How can I help you?
+            </div>
+
+        </div>
+
+        <div class="chat-input-area">
+
+            <input
+                type="text"
+                id="chatInput"
+                placeholder="Type your message..."
+                data-en-placeholder="Type your message..."
+                data-ta-placeholder="உங்கள் செய்தியை உள்ளிடவும்..."
+            >
+
+            <button onclick="sendChat()">➤</button>
+
+        </div>
+
     </div>
+
 </section>
 
-<!-- RESTAURANT LOCATOR -->
+
+<!-- ================= RESTAURANT LOCATOR ================= -->
+
 <section id="locator" class="page">
-    <h2>📍 Restaurant Locator</h2>
 
-    <div class="restaurant-card">
-        <div class="restaurant-banner">
-            <div class="restaurant-icon">🍽️</div>
-
-            <div>
-                <span class="restaurant-tag">WELCOME TO</span>
-                <h2>FOODIE Spice Garden</h2>
-                <p>Fresh • Tasty • Delicious</p>
-            </div>
-        </div>
-
-        <div class="restaurant-details">
-            <h3>About Our Restaurant</h3>
-
-            <p>
-                Enjoy delicious South Indian, North Indian and Chinese
-                dishes at FOODIE Spice Garden.
-            </p>
-
-            <div class="restaurant-detail">
-                <span>📍 Location</span>
-                <strong>Gandhipuram, Coimbatore, Tamil Nadu</strong>
-            </div>
-
-            <div class="restaurant-detail">
-                <span>🍛 Cuisine</span>
-                <strong>South Indian, North Indian & Chinese</strong>
-            </div>
-
-            <div class="restaurant-detail">
-                <span>🕒 Opening Hours</span>
-                <strong>10:00 AM – 10:00 PM</strong>
-            </div>
-
-            <div class="restaurant-detail">
-                <span>⭐ Restaurant</span>
-                <strong>FOODIE Spice Garden</strong>
-            </div>
-
-            <button onclick="getDirections()">📍 Get Directions</button>
-        </div>
+    <div class="page-heading">
+        <h1 data-en="📍 Restaurant Locator" data-ta="📍 உணவக இருப்பிடம்">📍 Restaurant Locator</h1>
+        <p data-en="Search a location on the map" data-ta="வரைபடத்தில் ஓர் இடத்தைத் தேடுங்கள்">Search a location on the map</p>
     </div>
 
-    <h3 class="map-heading">Find Our Restaurant</h3>
+    <div class="feature-card">
 
-    <p class="helper-text">
-        Map showing the approximate Gandhipuram area in Coimbatore.
-    </p>
+        <label for="mapPlace" data-en="Enter Location" data-ta="இடத்தை உள்ளிடவும்">Enter Location</label>
 
-    <iframe id="mapFrame"
-        title="FOODIE Spice Garden location map"
-        src="https://www.openstreetmap.org/export/embed.html?bbox=76.955%2C11.008%2C76.980%2C11.030&layer=mapnik&marker=11.019%2C76.967"
-        width="100%"
-        height="400"
-        loading="lazy">
-    </iframe>
+        <input
+            id="mapPlace"
+            type="text"
+            placeholder="Enter city or restaurant name"
+            data-en-placeholder="Enter city or restaurant name"
+            data-ta-placeholder="நகரம் அல்லது உணவகத்தின் பெயரை உள்ளிடவும்"
+        >
 
-    <p class="map-note">
-        Map data © OpenStreetMap contributors.
-        This is an approximate area marker for the demo restaurant.
-    </p>
-
-    <h3 class="map-heading">Search Other Locations</h3>
-
-    <div class="map-search">
-        <input id="mapPlace" placeholder="Example: Restaurants in Coimbatore"
-        onkeydown="if(event.key==='Enter') searchMap()">
-
-        <button onclick="searchMap()">Find Location</button>
-    </div>
-
-    <p id="mapStatus" class="map-status">
-        FOODIE Spice Garden – Gandhipuram, Coimbatore.
-    </p>
-</section>
-
-<!-- ABOUT US -->
-<section id="about" class="page info-page">
-
-    <div class="info-hero">
-        <span class="eyebrow">OUR STORY • OUR PASSION</span>
-
-        <h2>About FOODIE Spice Garden 🍽️</h2>
-
-        <p>
-            Good food brings people together. FOODIE Spice Garden is a
-            demo restaurant concept created to make discovering meals,
-            ordering food and planning a dining experience simple and enjoyable.
-        </p>
-    </div>
-
-    <div class="info-copy">
-        <h2>Welcome to Our Restaurant</h2>
-
-        <p>
-            At <strong>FOODIE Spice Garden</strong>, our idea is to celebrate
-            flavour and offer a menu inspired by South Indian, North Indian
-            and Chinese cuisine. Whether you are exploring familiar favourites
-            or trying something new, our FOODIE website helps you browse dishes
-            and discover meal ideas.
-        </p>
-    </div>
-
-    <div class="info-grid">
-        <div class="info-card">
-            <div class="info-icon">❤️</div>
-            <h3>Our Mission</h3>
-            <p>
-                To make food discovery convenient and enjoyable through
-                a simple, user-friendly food ordering experience.
-            </p>
-        </div>
-
-        <div class="info-card">
-            <div class="info-icon">🌟</div>
-            <h3>Our Vision</h3>
-            <p>
-                To bring people together through a varied menu,
-                easy-to-use digital features and a love for good food.
-            </p>
-        </div>
-
-        <div class="info-card">
-            <div class="info-icon">🍛</div>
-            <h3>Our Cuisine</h3>
-            <p>
-                Explore South Indian, North Indian and Chinese-inspired
-                food choices in one place.
-            </p>
-        </div>
-    </div>
-
-    <h2>Why Explore FOODIE?</h2>
-
-    <div class="info-grid">
-        <div class="info-card">
-            <h3>🍽️ Variety of Foods</h3>
-            <p>Browse food categories and search for dishes you enjoy.</p>
-        </div>
-
-        <div class="info-card">
-            <h3>🛒 Easy Ordering</h3>
-            <p>Add favourites to your cart and manage demo orders in one place.</p>
-        </div>
-
-        <div class="info-card">
-            <h3>🏆 Smart Features</h3>
-            <p>
-                Explore wishlist, rewards, nutrition, reservations
-                and other website features.
-            </p>
-        </div>
-    </div>
-
-    <div class="info-card">
-        <h3>📍 Visit Our Restaurant</h3>
-
-        <p>
-            <strong>FOODIE Spice Garden</strong><br>
-            Gandhipuram, Coimbatore, Tamil Nadu, India
-        </p>
-
-        <p><strong>Opening Hours:</strong> 10:00 AM – 10:00 PM</p>
-
-        <button class="info-action" onclick="showPage('locator')">
-            View Restaurant Location
+        <button onclick="searchMap()" data-en="Search Map" data-ta="வரைபடத்தில் தேடுங்கள்">
+            Search Map
         </button>
+
+        <button onclick="getDirections()" data-en="Get Directions" data-ta="வழியைப் பெறுங்கள்">
+            Get Directions
+        </button>
+
     </div>
 
-    <p class="contact-note">
-        Project note: FOODIE Spice Garden is presented as a demo restaurant
-        for this website project. The details on this page are sample project content.
-    </p>
+    <p id="mapStatus"></p>
+
+    <div class="map-container">
+        <iframe
+            id="mapFrame"
+            title="Restaurant location map"
+            src="https://www.openstreetmap.org/export/embed.html?bbox=76.9%2C10.9%2C77.1%2C11.1&layer=mapnik"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+    </div>
+
 </section>
 
-<!-- CONTACT US -->
-<section id="contact" class="page info-page">
 
-    <div class="info-hero">
-        <span class="eyebrow">WE WOULD LOVE TO HEAR FROM YOU</span>
+<!-- ================= FOOD COMPARATOR ================= -->
 
-        <h2>Contact FOODIE 📞</h2>
+<section id="comparator" class="page">
 
-        <p>
-            Have a question about the menu, an order or a table reservation?
-            Use the contact details below or send a message through the
-            demo contact form.
-        </p>
+    <div class="page-heading">
+        <h1 data-en="⚖️ Food Comparator" data-ta="⚖️ உணவு ஒப்பீடு">⚖️ Food Comparator</h1>
+        <p data-en="Compare the prices of two foods" data-ta="இரண்டு உணவுகளின் விலைகளை ஒப்பிடுங்கள்">Compare the prices of two foods</p>
     </div>
 
-    <div class="contact-layout">
+    <div class="feature-card">
 
-        <div class="contact-card">
-            <h3>Restaurant Information</h3>
+        <label for="foodA" data-en="First Food" data-ta="முதல் உணவு">First Food</label>
+        <select id="foodA">
+            <option value="">Select food</option>
+        </select>
 
-            <div class="contact-item">
-                <span>📍</span>
-                <div>
-                    <strong>Address</strong>
-                    Gandhipuram, Coimbatore, Tamil Nadu, India
-                </div>
-            </div>
+        <label for="foodB" data-en="Second Food" data-ta="இரண்டாவது உணவு">Second Food</label>
+        <select id="foodB">
+            <option value="">Select food</option>
+        </select>
 
-            <div class="contact-item">
-                <span>🕒</span>
-                <div>
-                    <strong>Opening Hours</strong>
-                    Every day · 10:00 AM – 10:00 PM
-                </div>
-            </div>
-
-            <div class="contact-item">
-                <span>🍛</span>
-                <div>
-                    <strong>Cuisine</strong>
-                    South Indian, North Indian & Chinese
-                </div>
-            </div>
-
-            <div class="contact-item">
-                <span>📞</span>
-                <div>
-                    <strong>Phone</strong>
-                    <span>Phone number to be added</span>
-                </div>
-            </div>
-
-            <div class="contact-item">
-                <span>✉️</span>
-                <div>
-                    <strong>Email</strong>
-                    <span>Email address to be added</span>
-                </div>
-            </div>
-
-            <p class="contact-note">
-                Phone number and email are left as placeholders because
-                verified contact details were not included in the supplied code.
-                Replace them with your restaurant's actual details.
-            </p>
-
-            <button class="info-action" onclick="showPage('locator')">
-                📍 View Location
-            </button>
-        </div>
-
-        <div class="contact-card">
-            <h3>Send Us a Message</h3>
-
-            <form class="contact-form"
-                onsubmit="event.preventDefault(); alert('Thank you! This is a demo contact form. Connect it to a backend or email service to receive messages.'); this.reset();">
-
-                <input type="text"
-                    name="name"
-                    placeholder="Your Name"
-                    aria-label="Your Name"
-                    required>
-
-                <input type="email"
-                    name="email"
-                    placeholder="Your Email"
-                    aria-label="Your Email"
-                    required>
-
-                <input type="text"
-                    name="subject"
-                    placeholder="Subject"
-                    aria-label="Subject"
-                    required>
-
-                <textarea
-                    name="message"
-                    placeholder="Write your message..."
-                    aria-label="Your Message"
-                    required></textarea>
-
-                <button type="submit">Send Message</button>
-            </form>
-
-            <p class="contact-note">
-                This form is a front-end demo only. It displays a confirmation
-                message but does not send or store messages.
-            </p>
-        </div>
+        <button onclick="compareFood()" data-en="Compare Foods" data-ta="உணவுகளை ஒப்பிடுங்கள்">
+            Compare Foods
+        </button>
 
     </div>
-</section>
-
-<!-- FOOD COMPARATOR -->
-<section id="compare" class="page">
-    <h2>Food Comparator ⚖️</h2>
-
-    <select id="foodA"></select>
-    <select id="foodB"></select>
-
-    <button onclick="compareFood()">Compare Foods</button>
 
     <div id="compareResult"></div>
+
 </section>
 
-</main>
 
-<!-- FOOTER -->
-<footer class="foodie-footer">
+<!-- ================= ABOUT ================= -->
 
-    <div>
-        <h3>🍽️ FOODIE.</h3>
-        <p>
-            FOODIE Spice Garden — discover delicious South Indian,
-            North Indian and Chinese-inspired food.
+<section id="about" class="page">
+
+    <div class="page-heading">
+        <h1 data-en="ℹ️ About FOODIE" data-ta="ℹ️ FOODIE பற்றி">ℹ️ About FOODIE</h1>
+        <p data-en="Discover our food ordering demo project" data-ta="எங்கள் உணவு ஆர்டர் மாதிரி திட்டத்தைப் பற்றி அறியுங்கள்">Discover our food ordering demo project</p>
+    </div>
+
+    <div class="feature-card">
+
+        <h2 data-en="Welcome to FOODIE!" data-ta="FOODIE-க்கு வரவேற்கிறோம்!">Welcome to FOODIE!</h2>
+
+        <p data-en="FOODIE is a student web development project created to demonstrate a modern food ordering website using HTML, CSS and JavaScript." data-ta="FOODIE என்பது HTML, CSS மற்றும் JavaScript பயன்படுத்தி உருவாக்கப்பட்ட நவீன உணவு ஆர்டர் இணையதளத்தை விளக்கும் மாணவர் இணையதளத் திட்டமாகும்.">
+            FOODIE is a student web development project created to demonstrate a modern food ordering website using HTML, CSS and JavaScript.
+        </p>
+
+        <h3 data-en="Our Features" data-ta="எங்கள் வசதிகள்">Our Features</h3>
+
+        <ul>
+            <li data-en="Browse food items using TheMealDB API." data-ta="TheMealDB API மூலம் உணவுகளைப் பார்வையிடலாம்.">Browse food items using TheMealDB API.</li>
+            <li data-en="Manage cart, wishlist and demo orders." data-ta="கூடை, விருப்பப்பட்டியல் மற்றும் மாதிரி ஆர்டர்களை நிர்வகிக்கலாம்.">Manage cart, wishlist and demo orders.</li>
+            <li data-en="Switch between Tamil and English." data-ta="தமிழ் மற்றும் ஆங்கிலத்திற்கு மாறலாம்.">Switch between Tamil and English.</li>
+            <li data-en="Explore rewards, nutrition and analytics." data-ta="வெகுமதிகள், ஊட்டச்சத்து மற்றும் புள்ளிவிவரங்களைப் பார்க்கலாம்.">Explore rewards, nutrition and analytics.</li>
+        </ul>
+
+        <p class="demo-note" data-en="This is a demonstration project. It does not process real payments or deliver food." data-ta="இது ஒரு செய்முறைத் திட்டம் மட்டுமே. உண்மையான பணப்பரிவர்த்தனை அல்லது உணவு விநியோகம் நடைபெறாது.">
+            This is a demonstration project. It does not process real payments or deliver food.
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- ================= CONTACT ================= -->
+
+<section id="contact" class="page">
+
+    <div class="page-heading">
+        <h1 data-en="📞 Contact Us" data-ta="📞 எங்களைத் தொடர்பு கொள்ளுங்கள்">📞 Contact Us</h1>
+        <p data-en="We would love to hear from you" data-ta="உங்கள் கருத்துகளை வரவேற்கிறோம்">We would love to hear from you</p>
+    </div>
+
+    <div class="feature-card">
+
+        <h2 data-en="Get in Touch" data-ta="தொடர்பு கொள்ளுங்கள்">Get in Touch</h2>
+
+        <p data-en="Have questions or suggestions about FOODIE?" data-ta="FOODIE பற்றிய கேள்விகள் அல்லது ஆலோசனைகள் உள்ளனவா?">
+            Have questions or suggestions about FOODIE?
+        </p>
+
+        <p>📧 food ie@example.com</p>
+
+        <p data-en="This contact section is for project demonstration." data-ta="இந்தத் தொடர்புப் பகுதி திட்ட விளக்கத்திற்காக மட்டுமே.">
+            This contact section is for project demonstration.
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- ================= PRIVACY POLICY ================= -->
+
+<section id="privacy" class="page">
+
+    <div class="page-heading">
+        <h1 data-en="🔒 Privacy Policy" data-ta="🔒 தனியுரிமைக் கொள்கை">🔒 Privacy Policy</h1>
+        <p data-en="How this demo website handles information" data-ta="இந்த மாதிரி இணையதளம் தகவல்களைக் கையாளும் முறை">How this demo website handles information</p>
+    </div>
+
+    <div class="feature-card">
+
+        <h2 data-en="1. Information Storage" data-ta="1. தகவல் சேமிப்பு">1. Information Storage</h2>
+
+        <p data-en="FOODIE stores demo information such as cart items, wishlist, orders and preferences in your browser using localStorage." data-ta="FOODIE கூடையில் உள்ள பொருட்கள், விருப்பப்பட்டியல், ஆர்டர்கள் மற்றும் விருப்பங்களை உங்கள் உலாவியில் localStorage மூலம் சேமிக்கிறது.">
+            FOODIE stores demo information such as cart items, wishlist, orders and preferences in your browser using localStorage.
+        </p>
+
+        <h2 data-en="2. External Services" data-ta="2. வெளிப்புற சேவைகள்">2. External Services</h2>
+
+        <p data-en="The website uses TheMealDB API to retrieve food information. External services have their own privacy practices." data-ta="உணவு விவரங்களைப் பெற இந்த இணையதளம் TheMealDB API-ஐப் பயன்படுத்துகிறது. வெளிப்புற சேவைகளுக்குத் தனித்துவமான தனியுரிமை நடைமுறைகள் உள்ளன.">
+            The website uses TheMealDB API to retrieve food information. External services have their own privacy practices.
+        </p>
+
+        <h2 data-en="3. Payments and Delivery" data-ta="3. பணப்பரிவர்த்தனை மற்றும் விநியோகம்">3. Payments and Delivery</h2>
+
+        <p data-en="This is a student demo project. It does not collect payment details, process real payments or arrange real food delivery." data-ta="இது மாணவர் மாதிரி திட்டமாகும். இது பணப்பரிவர்த்தனை விவரங்களைச் சேகரிக்காது; உண்மையான பணப்பரிவர்த்தனை அல்லது உணவு விநியோகமும் செய்யாது.">
+            This is a student demo project. It does not collect payment details, process real payments or arrange real food delivery.
+        </p>
+
+        <h2 data-en="4. Your Choices" data-ta="4. உங்கள் தேர்வுகள்">4. Your Choices</h2>
+
+        <p data-en="You can clear locally stored demo data by clearing this website's browser storage." data-ta="இந்த இணையதளத்தின் உலாவிச் சேமிப்பகத்தை அழிப்பதன் மூலம் உள்ளூரில் சேமிக்கப்பட்ட மாதிரி தகவல்களை நீக்கலாம்.">
+            You can clear locally stored demo data by clearing this website's browser storage.
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- ================= FOOTER ================= -->
+
+<footer class="footer">
+
+    <div class="footer-brand">
+        <h2>🍔 FOODIE</h2>
+        <p data-en="Delicious moments start here." data-ta="சுவையான தருணங்கள் இங்கே தொடங்குகின்றன.">
+            Delicious moments start here.
         </p>
     </div>
 
-    <div>
-        <h4>Quick Links</h4>
-        <a onclick="showPage('home')">Home</a>
-        <a onclick="showPage('menu')">Explore Foods</a>
-        <a onclick="showPage('about')">About Us</a>
-        <a onclick="showPage('contact')">Contact Us</a>
+    <div class="footer-links">
+        <button onclick="showPage('about')" data-en="About" data-ta="எங்களைப் பற்றி">About</button>
+        <button onclick="showPage('contact')" data-en="Contact" data-ta="தொடர்பு">Contact</button>
+        <button onclick="showPage('privacy')" data-en="Privacy Policy" data-ta="தனியுரிமைக் கொள்கை">Privacy Policy</button>
     </div>
 
-    <div>
-        <h4>Restaurant Details</h4>
-        <p>📍 Gandhipuram, Coimbatore, Tamil Nadu, India</p>
-        <p>🕒 10:00 AM – 10:00 PM</p>
-        <p>🍛 South Indian • North Indian • Chinese</p>
-    </div>
+    <p>© 2026 FOODIE. <span data-en="All rights reserved." data-ta="அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.">All rights reserved.</span></p>
 
-    <div class="footer-bottom">
-        © 2026 FOODIE Spice Garden. Demo website project. All rights reserved.
-    </div>
+    <p class="demo-note" data-en="Student demonstration project" data-ta="மாணவர் செய்முறைத் திட்டம்">Student demonstration project</p>
 
 </footer>
 
+</main>
+
+
+<!-- ================= TOAST ================= -->
+
 <div id="toast" class="toast"></div>
+
+
+<!-- ================= JAVASCRIPT ================= -->
 
 <script src="script.js"></script>
 

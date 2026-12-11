@@ -1,188 +1,241 @@
 
-/* =========================================
+/* =========================================================
    FOODIE - COMPLETE JAVASCRIPT
-   Food Ordering Website
-========================================= */
+   Tamil + English | Food API | Cart | Wishlist | Orders
+   Rewards | Pantry | Reservations | Analytics | Chatbot
+   Professional Sidebar | Privacy Policy | Terms
+========================================================= */
 
 const API = "https://www.themealdb.com/api/json/v1/1/";
 
-let meals = [];
+const STORAGE = {
+    cart: "foodie_cart",
+    wishlist: "foodie_wishlist",
+    orders: "foodie_orders",
+    points: "foodie_points",
+    members: "foodie_group_members",
+    pantry: "foodie_pantry",
+    reservations: "foodie_reservations",
+    schedules: "foodie_schedules",
+    language: "foodie_language",
+    theme: "foodie_theme",
+    scratchDate: "foodie_scratch_date"
+};
 
-let cart = JSON.parse(localStorage.getItem("foodie_cart")) || [];
-let wishlist = JSON.parse(localStorage.getItem("foodie_wishlist")) || [];
-let orders = JSON.parse(localStorage.getItem("foodie_orders")) || [];
-let points = Number(localStorage.getItem("foodie_points")) || 0;
-let groupMembers = JSON.parse(localStorage.getItem("foodie_group")) || [];
-let pantry = JSON.parse(localStorage.getItem("foodie_pantry")) || [];
-let reservations = JSON.parse(localStorage.getItem("foodie_reservations")) || [];
-let schedules = JSON.parse(localStorage.getItem("foodie_schedules")) || [];
-
-let currentCategory = "All";
-let currentSearch = "";
-
-const fallbackMeals = [
-    {
-        idMeal: "101",
-        strMeal: "Chicken Biryani",
-        strMealThumb: "https://images.unsplash.com/photo-1563379091339-03246963d96c?w=600",
-        strCategory: "Chicken",
-        strArea: "Indian",
-        price: 180,
-        description: "Delicious aromatic chicken biryani."
-    },
-    {
-        idMeal: "102",
-        strMeal: "Veg Fried Rice",
-        strMealThumb: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=600",
-        strCategory: "Vegetarian",
-        strArea: "Chinese",
-        price: 120,
-        description: "Fresh vegetable fried rice."
-    },
-    {
-        idMeal: "103",
-        strMeal: "Grilled Chicken",
-        strMealThumb: "https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=600",
-        strCategory: "Chicken",
-        strArea: "Indian",
-        price: 220,
-        description: "Juicy grilled chicken."
-    },
-    {
-        idMeal: "104",
-        strMeal: "Chocolate Cake",
-        strMealThumb: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600",
-        strCategory: "Dessert",
-        strArea: "American",
-        price: 100,
-        description: "Rich and delicious chocolate cake."
-    },
-    {
-        idMeal: "105",
-        strMeal: "Fish Curry",
-        strMealThumb: "https://images.unsplash.com/photo-1580959375944-abd7e991f971?w=600",
-        strCategory: "Seafood",
-        strArea: "Indian",
-        price: 190,
-        description: "Traditional spicy fish curry."
-    },
-    {
-        idMeal: "106",
-        strMeal: "Paneer Butter Masala",
-        strMealThumb: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=600",
-        strCategory: "Vegetarian",
-        strArea: "Indian",
-        price: 160,
-        description: "Creamy paneer butter masala."
-    },
-    {
-        idMeal: "107",
-        strMeal: "Prawn Masala",
-        strMealThumb: "https://images.unsplash.com/photo-1625944525533-473f1a3d54e7?w=600",
-        strCategory: "Seafood",
-        strArea: "Indian",
-        price: 240,
-        description: "Spicy prawn masala."
-    },
-    {
-        idMeal: "108",
-        strMeal: "Fresh Fruit Juice",
-        strMealThumb: "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=600",
-        strCategory: "Drinks",
-        strArea: "Indian",
-        price: 70,
-        description: "Refreshing fresh fruit juice."
-    },
-    {
-        idMeal: "109",
-        strMeal: "Masala Dosa",
-        strMealThumb: "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=600",
-        strCategory: "Vegetarian",
-        strArea: "Indian",
-        price: 80,
-        description: "Crispy dosa with potato masala."
-    },
-    {
-        idMeal: "110",
-        strMeal: "Chicken Noodles",
-        strMealThumb: "https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=600",
-        strCategory: "Chicken",
-        strArea: "Chinese",
-        price: 140,
-        description: "Hot and tasty chicken noodles."
-    },
-    {
-        idMeal: "111",
-        strMeal: "Ice Cream",
-        strMealThumb: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=600",
-        strCategory: "Dessert",
-        strArea: "International",
-        price: 60,
-        description: "Creamy ice cream dessert."
-    },
-    {
-        idMeal: "112",
-        strMeal: "Boiled Egg",
-        strMealThumb: "https://images.unsplash.com/photo-1525351484163-7529414344d8?w=600",
-        strCategory: "Egg",
-        strArea: "Indian",
-        price: 20,
-        description: "Fresh boiled egg."
+function loadData(key, fallback = []) {
+    try {
+        const data = JSON.parse(localStorage.getItem(key));
+        return data ?? fallback;
+    } catch {
+        return fallback;
     }
-];
+}
 
-/* =========================================
-   HELPER FUNCTIONS
-========================================= */
+function saveData(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+}
 
-function saveData() {
-    localStorage.setItem("foodie_cart", JSON.stringify(cart));
-    localStorage.setItem("foodie_wishlist", JSON.stringify(wishlist));
-    localStorage.setItem("foodie_orders", JSON.stringify(orders));
-    localStorage.setItem("foodie_points", points);
-    localStorage.setItem("foodie_group", JSON.stringify(groupMembers));
-    localStorage.setItem("foodie_pantry", JSON.stringify(pantry));
-    localStorage.setItem("foodie_reservations", JSON.stringify(reservations));
-    localStorage.setItem("foodie_schedules", JSON.stringify(schedules));
+function $(id) {
+    return document.getElementById(id);
 }
 
 function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, character => ({
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
         '"': "&quot;",
-        "'": "&#39;"
-    })[character]);
+        "'": "&#039;"
+    })[char]);
 }
 
-function getPrice(meal) {
-    if (meal.price) return Number(meal.price);
+let cart = loadData(STORAGE.cart);
+let wishlist = loadData(STORAGE.wishlist);
+let orders = loadData(STORAGE.orders);
+let groupMembers = loadData(STORAGE.members);
+let pantry = loadData(STORAGE.pantry);
+let reservations = loadData(STORAGE.reservations);
+let schedules = loadData(STORAGE.schedules);
 
-    const id = Number(meal.idMeal) || 100;
+let points = Number(localStorage.getItem(STORAGE.points)) || 0;
+let meals = [];
+let currentCategory = "All";
+let currentSearch = "";
+let currentLanguage = localStorage.getItem(STORAGE.language) || "en";
 
-    return 80 + (id % 15) * 10;
+
+/* =========================================================
+   1. TRANSLATIONS
+========================================================= */
+
+const translations = {
+    "Home": "முகப்பு",
+    "Menu": "உணவு பட்டியல்",
+    "Wishlist": "விருப்பப்பட்டியல்",
+    "Cart": "கூடை",
+    "Orders": "ஆர்டர்கள்",
+    "AI Recommendation": "உணவு பரிந்துரை",
+    "Group Ordering": "குழு ஆர்டர்",
+    "Rewards": "வெகுமதிகள்",
+    "Nutrition Explorer": "ஊட்டச்சத்து விவரங்கள்",
+    "Scratch & Win": "சுரண்டி வெல்லுங்கள்",
+    "Smart Pantry": "ஸ்மார்ட் சமையலறை",
+    "Table Reservation": "மேசை முன்பதிவு",
+    "Scheduled Orders": "திட்டமிட்ட ஆர்டர்கள்",
+    "Analytics": "புள்ளிவிவரங்கள்",
+    "Chatbot": "உதவி மையம்",
+    "Restaurant Locator": "உணவக இருப்பிடம்",
+    "Food Comparator": "உணவு ஒப்பீடு",
+    "About": "எங்களைப் பற்றி",
+    "Contact": "தொடர்பு",
+    "Privacy Policy": "தனியுரிமைக் கொள்கை",
+    "Terms & Conditions": "விதிமுறைகள் மற்றும் நிபந்தனைகள்",
+
+    "Welcome to FOODIE": "FOODIE-க்கு உங்களை வரவேற்கிறோம்",
+    "Explore Delicious Food": "சுவையான உணவுகளை ஆராயுங்கள்",
+    "Order Your Favourite Food": "உங்களுக்கு பிடித்த உணவை ஆர்டர் செய்யுங்கள்",
+    "Fresh and delicious food.": "புதிய மற்றும் சுவையான உணவு.",
+    "Our Restaurant": "எங்கள் உணவகம்",
+    "Popular Foods": "பிரபலமான உணவுகள்",
+    "Explore Menu": "உணவு பட்டியலைப் பாருங்கள்",
+    "View All": "அனைத்தையும் பார்க்க",
+    "About FOODIE": "FOODIE பற்றி",
+    "Contact Us": "எங்களைத் தொடர்பு கொள்ளுங்கள்",
+    "Why Choose Us?": "எங்களை ஏன் தேர்வு செய்ய வேண்டும்?",
+
+    "Search": "தேடு",
+    "Search food...": "உணவைத் தேடுங்கள்...",
+    "Search your favourite food": "உங்களுக்கு பிடித்த உணவைத் தேடுங்கள்",
+    "Add": "சேர்",
+    "Remove": "நீக்கு",
+    "Add to Cart": "கூடையில் சேர்",
+    "View Cart": "கூடையைப் பார்க்க",
+    "View Menu": "உணவு பட்டியலைப் பார்க்க",
+    "Place Order": "ஆர்டர் செய்யுங்கள்",
+    "Continue Shopping": "தொடர்ந்து வாங்குங்கள்",
+    "Quantity": "அளவு",
+
+    "Your cart is empty.": "உங்கள் கூடை காலியாக உள்ளது.",
+    "Your wishlist is empty.": "உங்கள் விருப்பப்பட்டியல் காலியாக உள்ளது.",
+    "No orders yet.": "இன்னும் ஆர்டர்கள் இல்லை.",
+    "No foods found.": "உணவுகள் எதுவும் கிடைக்கவில்லை.",
+
+    "Subtotal": "துணை மொத்தம்",
+    "Delivery Fee": "விநியோகக் கட்டணம்",
+    "Total": "மொத்தம்",
+    "Price": "விலை",
+    "Date": "தேதி",
+    "Time": "நேரம்",
+    "Name": "பெயர்",
+    "Status": "நிலை",
+    "Guests": "விருந்தினர்கள்",
+    "Member": "உறுப்பினர்",
+    "Expiry": "காலாவதி தேதி",
+
+    "Chicken": "கோழி",
+    "Vegetarian": "சைவம்",
+    "Dessert": "இனிப்பு",
+    "Seafood": "கடல் உணவு",
+    "Indian": "இந்திய உணவு",
+    "American": "அமெரிக்க உணவு",
+    "Chinese": "சீன உணவு",
+
+    "Fresh": "புதியது",
+    "Delicious": "சுவையானது",
+    "Confirmed": "உறுதிப்படுத்தப்பட்டது",
+    "Pending": "நிலுவையில் உள்ளது",
+    "Cancelled": "ரத்து செய்யப்பட்டது",
+    "Expired": "காலாவதியானது",
+    "Expiring soon": "விரைவில் காலாவதியாகும்",
+
+    "Chicken Biryani": "சிக்கன் பிரியாணி",
+    "Veg Fried Rice": "காய்கறி ஃப்ரைட் ரைஸ்",
+    "Grilled Chicken": "கிரில் சிக்கன்",
+    "Chocolate Cake": "சாக்லேட் கேக்",
+    "Fish Curry": "மீன் குழம்பு",
+    "Paneer Butter Masala": "பன்னீர் பட்டர் மசாலா",
+    "Prawn Masala": "இறால் மசாலா",
+    "Fresh Fruit Juice": "புதிய பழச்சாறு",
+    "Masala Dosa": "மசாலா தோசை",
+    "Chicken Noodles": "சிக்கன் நூடுல்ஸ்",
+    "Ice Cream": "ஐஸ்கிரீம்",
+    "Boiled Egg": "வேகவைத்த முட்டை",
+
+    "Added to cart!": "கூடையில் சேர்க்கப்பட்டது!",
+    "Added to wishlist!": "விருப்பப்பட்டியலில் சேர்க்கப்பட்டது!",
+    "Removed from wishlist!": "விருப்பப்பட்டியலில் இருந்து நீக்கப்பட்டது!",
+    "Food removed from cart.": "உணவு கூடையிலிருந்து நீக்கப்பட்டது.",
+    "Order Placed Successfully!": "ஆர்டர் வெற்றிகரமாக பதிவு செய்யப்பட்டது!",
+    "Please add food to your cart.": "முதலில் உணவை கூடையில் சேர்க்கவும்.",
+    "Food not found.": "உணவு கிடைக்கவில்லை.",
+    "Not enough points.": "போதுமான புள்ளிகள் இல்லை.",
+    "Reward redeemed!": "வெகுமதி பெறப்பட்டது!",
+    "Member added successfully!": "உறுப்பினர் வெற்றிகரமாக சேர்க்கப்பட்டார்!",
+    "Pantry item added!": "சமையலறைப் பொருள் சேர்க்கப்பட்டது!",
+    "Reservation submitted!": "முன்பதிவு சமர்ப்பிக்கப்பட்டது!",
+    "Schedule saved!": "திட்டம் சேமிக்கப்பட்டது!",
+
+    "Enter your name": "உங்கள் பெயரை உள்ளிடவும்",
+    "Enter food name": "உணவின் பெயரை உள்ளிடவும்",
+    "Select Date": "தேதியைத் தேர்ந்தெடுக்கவும்",
+    "Select Time": "நேரத்தைத் தேர்ந்தெடுக்கவும்",
+    "Select Food": "உணவைத் தேர்ந்தெடுக்கவும்",
+    "Select Category": "வகையைத் தேர்ந்தெடுக்கவும்",
+
+    "Recommended Foods": "பரிந்துரைக்கப்படும் உணவுகள்",
+    "Calories": "கலோரிகள்",
+    "Protein": "புரதம்",
+    "Carbohydrates": "கார்போஹைட்ரேட்",
+    "Fat": "கொழுப்பு",
+
+    "Hello! Welcome to FOODIE. How can I help you?":
+        "வணக்கம்! FOODIE-க்கு வரவேற்கிறோம். நான் உங்களுக்கு எப்படி உதவலாம்?",
+
+    "You can explore our Menu page to find delicious foods!":
+        "சுவையான உணவுகளைக் கண்டறிய எங்கள் உணவு பட்டியலைப் பார்க்கலாம்!",
+
+    "Food prices are displayed on each food card.":
+        "ஒவ்வொரு உணவு அட்டையிலும் விலை கொடுக்கப்பட்டுள்ளது.",
+
+    "Open your Cart page to view and manage selected foods.":
+        "நீங்கள் தேர்ந்தெடுத்த உணவுகளைப் பார்க்கவும் நிர்வகிக்கவும் கூடைக்குச் செல்லுங்கள்.",
+
+    "This is a student demo project. Real delivery is not connected.":
+        "இது மாணவர் செய்முறைத் திட்டமாகும். உண்மையான உணவு விநியோக வசதி இணைக்கப்படவில்லை.",
+
+    "Thanks for your message! Explore our Menu, Cart and other FOODIE features.":
+        "உங்கள் செய்திக்கு நன்றி! எங்கள் உணவு பட்டியல், கூடை மற்றும் பிற வசதிகளைப் பயன்படுத்துங்கள்!"
+};
+
+
+/* =========================================================
+   2. TRANSLATION HELPERS
+========================================================= */
+
+function tr(text) {
+    if (currentLanguage === "en") return text;
+    return translations[text] || text;
 }
 
-function getMealImage(meal) {
-    return meal.strMealThumb ||
-        "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600";
+function translateFoodName(name) {
+    return tr(name);
 }
 
-function getMealById(id) {
-    return meals.find(meal => String(meal.idMeal) === String(id)) ||
-        fallbackMeals.find(meal => String(meal.idMeal) === String(id));
+function translateCategory(category) {
+    return tr(category || "Food");
+}
+
+function formatDate(date) {
+    return new Date(date).toLocaleDateString(
+        currentLanguage === "ta" ? "ta-IN" : "en-IN"
+    );
 }
 
 function showToast(message) {
-    const toast = document.getElementById("toast");
+    const toast = $("toast");
+    if (!toast) return;
 
-    if (!toast) {
-        alert(message);
-        return;
-    }
-
-    toast.textContent = message;
+    toast.textContent = tr(message);
     toast.style.display = "block";
 
     clearTimeout(showToast.timer);
@@ -192,139 +245,375 @@ function showToast(message) {
     }, 2500);
 }
 
-/* =========================================
-   PAGE NAVIGATION
-========================================= */
 
-function showPage(pageId) {
-    document.querySelectorAll(".page").forEach(page => {
-        page.classList.remove("active");
+/* =========================================================
+   3. FOOD DATA
+========================================================= */
+
+const fallbackMeals = [
+    { idMeal: "f001", strMeal: "Chicken Biryani", strCategory: "Chicken", strArea: "Indian", strMealThumb: "https://images.unsplash.com/photo-1563379091339-03246963d51a?w=700", price: 180 },
+    { idMeal: "f002", strMeal: "Veg Fried Rice", strCategory: "Vegetarian", strArea: "Indian", strMealThumb: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=700", price: 120 },
+    { idMeal: "f003", strMeal: "Grilled Chicken", strCategory: "Chicken", strArea: "American", strMealThumb: "https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=700", price: 220 },
+    { idMeal: "f004", strMeal: "Chocolate Cake", strCategory: "Dessert", strArea: "American", strMealThumb: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=700", price: 90 },
+    { idMeal: "f005", strMeal: "Fish Curry", strCategory: "Seafood", strArea: "Indian", strMealThumb: "https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?w=700", price: 190 },
+    { idMeal: "f006", strMeal: "Paneer Butter Masala", strCategory: "Vegetarian", strArea: "Indian", strMealThumb: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=700", price: 160 },
+    { idMeal: "f007", strMeal: "Prawn Masala", strCategory: "Seafood", strArea: "Indian", strMealThumb: "https://images.unsplash.com/photo-1625944525533-473f1a3d54e7?w=700", price: 230 },
+    { idMeal: "f008", strMeal: "Fresh Fruit Juice", strCategory: "Vegetarian", strArea: "Indian", strMealThumb: "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=700", price: 70 },
+    { idMeal: "f009", strMeal: "Masala Dosa", strCategory: "Vegetarian", strArea: "Indian", strMealThumb: "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=700", price: 80 },
+    { idMeal: "f010", strMeal: "Chicken Noodles", strCategory: "Chicken", strArea: "Chinese", strMealThumb: "https://images.unsplash.com/photo-1585032226651-759b368d7246?w=700", price: 150 },
+    { idMeal: "f011", strMeal: "Ice Cream", strCategory: "Dessert", strArea: "American", strMealThumb: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=700", price: 60 },
+    { idMeal: "f012", strMeal: "Boiled Egg", strCategory: "Vegetarian", strArea: "Indian", strMealThumb: "https://images.unsplash.com/photo-1525351484163-7529414344d8?w=700", price: 30 }
+];
+
+function getPrice(meal) {
+    if (meal.price !== undefined) return Number(meal.price);
+
+    const prices = {
+        Chicken: 180,
+        Vegetarian: 120,
+        Seafood: 210,
+        Dessert: 90,
+        Beef: 200,
+        Pasta: 150,
+        Miscellaneous: 130
+    };
+
+    return prices[meal.strCategory] || 140;
+}
+
+function getMealImage(meal) {
+    return meal.strMealThumb ||
+        "https://placehold.co/600x400?text=Food";
+}
+
+function getMealById(id) {
+    return meals.find(meal => meal.idMeal === id) ||
+        fallbackMeals.find(meal => meal.idMeal === id) ||
+        cart.find(meal => meal.idMeal === id) ||
+        wishlist.find(meal => meal.idMeal === id);
+}
+
+
+/* =========================================================
+   4. LANGUAGE SWITCHING
+========================================================= */
+
+function translateStaticContent() {
+    document.documentElement.lang =
+        currentLanguage === "ta" ? "ta" : "en";
+
+    document.querySelectorAll("[data-en]").forEach(element => {
+        const englishText = element.dataset.en;
+        const tamilText = element.dataset.ta;
+
+        element.textContent =
+            currentLanguage === "ta"
+                ? (tamilText || translations[englishText] || englishText)
+                : englishText;
     });
 
-    const selectedPage = document.getElementById(pageId);
+    document.querySelectorAll("[data-en-placeholder]").forEach(element => {
+        const englishText = element.dataset.enPlaceholder;
+        const tamilText = element.dataset.taPlaceholder;
 
-    if (selectedPage) {
-        selectedPage.classList.add("active");
+        element.placeholder =
+            currentLanguage === "ta"
+                ? (tamilText || translations[englishText] || englishText)
+                : englishText;
+    });
+
+    const languageButton = $("languageBtn");
+
+    if (languageButton) {
+        languageButton.textContent =
+            currentLanguage === "ta" ? "English" : "தமிழ்";
     }
+
+    document.body.classList.toggle(
+        "tamil-mode",
+        currentLanguage === "ta"
+    );
+}
+
+function applyLanguage() {
+    translateStaticContent();
+
+    renderHomeFoods();
+    renderMenu();
+    renderWishlist();
+    renderCart();
+    renderOrders();
+    renderGroupMembers();
+    renderPantry();
+    renderReservations();
+    renderSchedules();
+    renderRewards();
+    renderAnalytics();
+    populateFoodOptions();
+    updateCartCount();
+}
+
+function toggleLanguage() {
+    currentLanguage =
+        currentLanguage === "en" ? "ta" : "en";
+
+    localStorage.setItem(STORAGE.language, currentLanguage);
+    applyLanguage();
+
+    showToast(
+        currentLanguage === "ta"
+            ? "தமிழ் மொழிக்கு மாற்றப்பட்டது"
+            : "Language changed to English"
+    );
+}
+
+
+/* =========================================================
+   5. PROFESSIONAL SIDEBAR AND PAGE NAVIGATION
+========================================================= */
+
+function showPage(pageId) {
+    const page = $(pageId);
+
+    if (!page || !page.classList.contains("page")) {
+        console.warn("FOODIE page not found:", pageId);
+        return;
+    }
+
+    document.querySelectorAll(".page").forEach(item => {
+        item.classList.remove("active");
+    });
+
+    page.classList.add("active");
+
+    // Active sidebar item
+    document.querySelectorAll(".sidebar-nav button").forEach(button => {
+        const target = button.dataset.page ||
+            getPageFromButton(button);
+
+        const active = target === pageId;
+
+        button.classList.toggle("active", active);
+
+        if (active) {
+            button.setAttribute("aria-current", "page");
+        } else {
+            button.removeAttribute("aria-current");
+        }
+    });
+
+    // Active footer navigation item
+    document.querySelectorAll("[data-page-link]").forEach(link => {
+        link.classList.toggle(
+            "active",
+            link.dataset.pageLink === pageId
+        );
+    });
 
     closeSidebar();
 
-    if (pageId === "home") renderHome();
-    if (pageId === "menu") renderMenu();
-    if (pageId === "wishlist") renderWishlist();
-    if (pageId === "cart") renderCart();
-    if (pageId === "orders") renderOrders();
-    if (pageId === "rewards") updateRewards();
-    if (pageId === "pantry") renderPantry();
-    if (pageId === "reservation") renderReservations();
-    if (pageId === "schedule") renderSchedules();
-    if (pageId === "analytics") updateAnalytics();
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+    const renderFunctions = {
+        home: renderHomeFoods,
+        menu: renderMenu,
+        wishlist: renderWishlist,
+        cart: renderCart,
+        orders: renderOrders,
+        rewards: renderRewards,
+        analytics: renderAnalytics,
+        pantry: renderPantry,
+        reservation: renderReservations,
+        schedule: renderSchedules
+    };
+
+    if (renderFunctions[pageId]) {
+        renderFunctions[pageId]();
+    }
 }
 
-/* =========================================
-   SIDEBAR
-========================================= */
+function getPageFromButton(button) {
+    const onclick = button.getAttribute("onclick") || "";
+    const match = onclick.match(/showPage\(['"]([^'"]+)['"]\)/);
+    return match ? match[1] : "";
+}
 
 function toggleSidebar() {
-    document.getElementById("sidebar")?.classList.toggle("active");
-    document.getElementById("sidebarOverlay")?.classList.toggle("active");
+    const sidebar = $("sidebar");
+    const overlay = $("sidebarOverlay");
+
+    if (!sidebar || !overlay) return;
+
+    const isOpen = sidebar.classList.contains("active");
+
+    sidebar.classList.toggle("active", !isOpen);
+    overlay.classList.toggle("active", !isOpen);
+
+    document.body.classList.toggle("sidebar-open", !isOpen);
+
+    const toggleButton = document.querySelector(".menu-toggle");
+
+    if (toggleButton) {
+        toggleButton.setAttribute("aria-expanded", String(!isOpen));
+    }
 }
 
 function closeSidebar() {
-    document.getElementById("sidebar")?.classList.remove("active");
-    document.getElementById("sidebarOverlay")?.classList.remove("active");
+    $("sidebar")?.classList.remove("active");
+    $("sidebarOverlay")?.classList.remove("active");
+
+    document.body.classList.remove("sidebar-open");
+
+    const toggleButton = document.querySelector(".menu-toggle");
+
+    if (toggleButton) {
+        toggleButton.setAttribute("aria-expanded", "false");
+    }
 }
 
-/* =========================================
-   THEME
-========================================= */
+function initializeSidebar() {
+    const sidebar = $("sidebar");
+
+    if (!sidebar) return;
+
+    document.querySelectorAll(".sidebar-nav button").forEach(button => {
+        button.addEventListener("click", () => {
+            const pageId = button.dataset.page ||
+                getPageFromButton(button);
+
+            if (pageId) showPage(pageId);
+        });
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") closeSidebar();
+    });
+
+    const overlay = $("sidebarOverlay");
+
+    overlay?.addEventListener("click", closeSidebar);
+
+    // Highlight the current page
+    const activePage = document.querySelector(".page.active");
+
+    if (activePage) {
+        showPage(activePage.id);
+    }
+}
+
+
+/* =========================================================
+   6. DARK MODE
+========================================================= */
 
 function toggleTheme() {
     document.body.classList.toggle("dark-mode");
 
-    const isDark = document.body.classList.contains("dark-mode");
+    const dark = document.body.classList.contains("dark-mode");
 
-    localStorage.setItem("foodie_theme", isDark ? "dark" : "light");
+    localStorage.setItem(
+        STORAGE.theme,
+        dark ? "dark" : "light"
+    );
 
-    showToast(isDark ? "Dark mode enabled 🌙" : "Light mode enabled ☀️");
+    if ($("themeBtn")) {
+        $("themeBtn").textContent = dark ? "☀️" : "🌙";
+    }
 }
 
-/* =========================================
-   LANGUAGE BUTTON
-========================================= */
+function loadTheme() {
+    const dark = localStorage.getItem(STORAGE.theme) === "dark";
 
-function toggleLanguage() {
-    showToast("Language feature is coming soon!");
+    document.body.classList.toggle("dark-mode", dark);
+
+    if ($("themeBtn")) {
+        $("themeBtn").textContent = dark ? "☀️" : "🌙";
+    }
 }
 
-/* =========================================
-   LOAD FOOD DATA
-========================================= */
+
+/* =========================================================
+   7. FOOD API
+========================================================= */
 
 async function loadFoods() {
+    const status = $("menuStatus");
+
+    if (status) {
+        status.textContent = currentLanguage === "ta"
+            ? "உணவுகள் ஏற்றப்படுகின்றன..."
+            : "Loading delicious foods...";
+    }
+
     try {
         const response = await fetch(API + "search.php?s=");
 
-        if (!response.ok) throw new Error("API unavailable");
+        if (!response.ok) throw new Error("API request failed");
 
         const data = await response.json();
 
-        if (data.meals && data.meals.length) {
-            meals = data.meals.map(meal => ({
-                ...meal,
-                price: getPrice(meal)
-            }));
-        } else {
-            meals = [...fallbackMeals];
-        }
+        meals = (data.meals || []).map(meal => ({
+            ...meal,
+            price: getPrice(meal)
+        }));
+
+        if (!meals.length) meals = [...fallbackMeals];
+
+        if (status) status.textContent = "";
+
     } catch (error) {
-        console.warn("Using demo food data:", error);
+        console.warn("Food API unavailable:", error);
+
         meals = [...fallbackMeals];
+
+        if (status) {
+            status.textContent = currentLanguage === "ta"
+                ? "மாதிரி உணவுகள் காட்டப்படுகின்றன."
+                : "Showing sample foods because the API is unavailable.";
+        }
     }
 
-    renderHome();
-    renderMenu();
-    updateCartCount();
-    populateComparator();
+    applyLanguage();
 }
 
-/* =========================================
-   FOOD CARD
-========================================= */
+
+/* =========================================================
+   8. FOOD CARD
+========================================================= */
 
 function createFoodCard(meal) {
-    const id = String(meal.idMeal);
+    const id = escapeHTML(meal.idMeal);
+    const name = escapeHTML(meal.strMeal);
+    const category = escapeHTML(meal.strCategory || "Food");
+    const image = escapeHTML(getMealImage(meal));
     const price = getPrice(meal);
-    const isFavourite = wishlist.some(item =>
-        String(item.idMeal) === id
+
+    const favourite = wishlist.some(
+        item => item.idMeal === meal.idMeal
     );
 
     return `
-        <div class="food-card">
-
+        <article class="food-card">
             <img
-                src="${escapeHTML(getMealImage(meal))}"
-                alt="${escapeHTML(meal.strMeal)}"
+                src="${image}"
+                alt="${name}"
                 loading="lazy"
+                onerror="this.src='https://placehold.co/600x400?text=Food'"
             >
 
             <div class="food-card-content">
-
-                <h3>${escapeHTML(meal.strMeal)}</h3>
-
-                <p>
-                    ${escapeHTML(meal.strCategory || "Special Food")}
-                    • ${escapeHTML(meal.strArea || "FOODIE")}
-                </p>
-
-                <p>${escapeHTML(meal.description || "Fresh and delicious food.")}</p>
+                <h3>${escapeHTML(translateFoodName(meal.strMeal))}</h3>
+                <p>${escapeHTML(translateCategory(category))}</p>
+                <p>${tr("Fresh and delicious food.")}</p>
 
                 <div class="food-price">₹${price}</div>
 
                 <div class="food-card-actions">
-
                     <button onclick="addToCart('${id}')">
-                        🛒 Add
+                        🛒 ${tr("Add")}
                     </button>
 
                     <button
@@ -332,121 +621,119 @@ function createFoodCard(meal) {
                         onclick="toggleWishlist('${id}')"
                         aria-label="Toggle wishlist"
                     >
-                        ${isFavourite ? "❤️" : "🤍"}
+                        ${favourite ? "❤️" : "🤍"}
                     </button>
-
                 </div>
-
             </div>
-        </div>
+        </article>
     `;
 }
 
-/* =========================================
-   HOME FOOD DISPLAY
-========================================= */
 
-function renderHome() {
-    const container = document.getElementById("homeFoods");
+/* =========================================================
+   9. HOME AND MENU
+========================================================= */
 
+function renderHomeFoods() {
+    const container = $("homeFoods");
     if (!container) return;
 
-    container.innerHTML = meals.slice(0, 6)
-        .map(createFoodCard)
-        .join("");
+    container.innerHTML = meals.length
+        ? meals.slice(0, 6).map(createFoodCard).join("")
+        : `<p>${tr("No foods found.")}</p>`;
 }
 
-/* =========================================
-   MENU DISPLAY
-========================================= */
-
 function renderMenu() {
-    const container = document.getElementById("menuFoods");
-
+    const container = $("menuFoods");
     if (!container) return;
 
-    const filteredMeals = meals.filter(meal => {
-        const category = String(meal.strCategory || "").toLowerCase();
-        const name = String(meal.strMeal || "").toLowerCase();
+    let filtered = [...meals];
 
-        const matchesCategory =
-            currentCategory === "All" ||
-            category === currentCategory.toLowerCase();
-
-        const matchesSearch =
-            name.includes(currentSearch.toLowerCase());
-
-        return matchesCategory && matchesSearch;
-    });
-
-    container.innerHTML = filteredMeals.length
-        ? filteredMeals.map(createFoodCard).join("")
-        : "<p>No food items found. Try another search.</p>";
-
-    const status = document.getElementById("menuStatus");
-
-    if (status) {
-        status.textContent = `${filteredMeals.length} food items`;
+    if (currentCategory !== "All") {
+        filtered = filtered.filter(meal =>
+            (meal.strCategory || "").toLowerCase() ===
+            currentCategory.toLowerCase()
+        );
     }
+
+    if (currentSearch.trim()) {
+        filtered = filtered.filter(meal =>
+            meal.strMeal.toLowerCase().includes(
+                currentSearch.toLowerCase()
+            )
+        );
+    }
+
+    container.innerHTML = filtered.length
+        ? filtered.map(createFoodCard).join("")
+        : `<p>${tr("No foods found.")}</p>`;
 }
 
 function loadCategory(category) {
     currentCategory = category;
-    renderMenu();
-}
+    currentSearch = "";
 
-function syncSearch(value) {
-    currentSearch = value;
-
-    const searchInput = document.getElementById("menuSearch2");
-
-    if (searchInput && searchInput.value !== value) {
-        searchInput.value = value;
-    }
-
-    const topSearch = document.getElementById("menuSearch");
-
-    if (topSearch && topSearch.value !== value) {
-        topSearch.value = value;
-    }
+    if ($("menuSearch2")) $("menuSearch2").value = "";
 
     renderMenu();
 }
 
 function searchFood() {
-    const search = document.getElementById("menuSearch");
-
-    if (!search) return;
-
-    currentSearch = search.value.trim();
+    currentSearch = $("menuSearch")?.value || "";
     currentCategory = "All";
 
-    const secondSearch = document.getElementById("menuSearch2");
-
-    if (secondSearch) secondSearch.value = currentSearch;
+    if ($("menuSearch2")) {
+        $("menuSearch2").value = currentSearch;
+    }
 
     showPage("menu");
     renderMenu();
 }
 
-/* =========================================
-   CART SYSTEM
-========================================= */
+function syncSearch() {
+    currentSearch = $("menuSearch2")?.value || "";
+    currentCategory = "All";
+
+    if ($("menuSearch")) {
+        $("menuSearch").value = currentSearch;
+    }
+
+    renderMenu();
+}
+
+
+/* =========================================================
+   10. CART
+========================================================= */
+
+function updateCartCount() {
+    const count = cart.reduce(
+        (sum, item) => sum + Number(item.quantity || 0),
+        0
+    );
+
+    if ($("cartCount")) {
+        $("cartCount").textContent = count;
+    }
+}
+
+function saveCart() {
+    saveData(STORAGE.cart, cart);
+    updateCartCount();
+}
 
 function addToCart(id) {
     const meal = getMealById(id);
 
     if (!meal) {
-        showToast("Food not found!");
+        showToast("Food not found.");
         return;
     }
 
-    const existing = cart.find(item =>
-        String(item.idMeal) === String(id)
-    );
+    const existing = cart.find(item => item.idMeal === id);
 
     if (existing) {
-        existing.quantity++;
+        existing.quantity = Number(existing.quantity || 0) + 1;
     } else {
         cart.push({
             ...meal,
@@ -455,453 +742,492 @@ function addToCart(id) {
         });
     }
 
-    saveData();
-    updateCartCount();
-    showToast(`${meal.strMeal} added to cart! 🛒`);
+    saveCart();
+    renderCart();
+    showToast("Added to cart!");
 }
 
-function updateCartCount() {
-    const count = cart.reduce((total, item) =>
-        total + item.quantity, 0
+function updateQuantity(id, change) {
+    const item = cart.find(food => food.idMeal === id);
+    if (!item) return;
+
+    item.quantity += change;
+
+    if (item.quantity <= 0) {
+        cart = cart.filter(food => food.idMeal !== id);
+    }
+
+    saveCart();
+    renderCart();
+}
+
+function removeFromCart(id) {
+    cart = cart.filter(item => item.idMeal !== id);
+
+    saveCart();
+    renderCart();
+
+    showToast("Food removed from cart.");
+}
+
+function getCartTotal() {
+    return cart.reduce(
+        (sum, item) => sum + getPrice(item) * item.quantity,
+        0
     );
-
-    const element = document.getElementById("cartCount");
-
-    if (element) element.textContent = count;
 }
 
 function renderCart() {
-    const container = document.getElementById("cartItems");
-    const totalElement = document.getElementById("cartTotal");
-
-    if (!container || !totalElement) return;
+    const container = $("cartItems");
+    if (!container) return;
 
     if (!cart.length) {
-        container.innerHTML = "<p>Your cart is empty. Explore our menu!</p>";
-        totalElement.textContent = "₹0";
+        container.innerHTML = `<p>${tr("Your cart is empty.")}</p>`;
+
+        if ($("cartTotal")) $("cartTotal").textContent = "₹0";
+        if ($("cartTotalDuplicate")) $("cartTotalDuplicate").textContent = "₹0";
+
+        updateCartCount();
         return;
     }
 
     container.innerHTML = cart.map(item => `
         <div class="cart-item">
-
             <div>
-                <strong>${escapeHTML(item.strMeal)}</strong>
-                <p>₹${item.price} × ${item.quantity}</p>
+                <strong>${escapeHTML(translateFoodName(item.strMeal))}</strong>
+                <p>₹${getPrice(item)} × ${item.quantity}</p>
             </div>
 
             <div>
-                <button onclick="changeQuantity('${item.idMeal}', -1)">−</button>
-
+                <button onclick="updateQuantity('${escapeHTML(item.idMeal)}', -1)">−</button>
                 <strong>${item.quantity}</strong>
-
-                <button onclick="changeQuantity('${item.idMeal}', 1)">+</button>
-
-                <button onclick="removeFromCart('${item.idMeal}')">
-                    🗑️ Remove
-                </button>
+                <button onclick="updateQuantity('${escapeHTML(item.idMeal)}', 1)">+</button>
+                <button onclick="removeFromCart('${escapeHTML(item.idMeal)}')">🗑</button>
             </div>
-
         </div>
     `).join("");
 
-    const total = cart.reduce((sum, item) =>
-        sum + item.price * item.quantity, 0
-    );
+    const total = getCartTotal();
 
-    totalElement.textContent = `₹${total}`;
-}
+    if ($("cartTotal")) $("cartTotal").textContent = `₹${total}`;
+    if ($("cartTotalDuplicate")) $("cartTotalDuplicate").textContent = `₹${total}`;
 
-function changeQuantity(id, amount) {
-    const item = cart.find(food =>
-        String(food.idMeal) === String(id)
-    );
-
-    if (!item) return;
-
-    item.quantity += amount;
-
-    if (item.quantity <= 0) {
-        cart = cart.filter(food =>
-            String(food.idMeal) !== String(id)
-        );
-    }
-
-    saveData();
-    renderCart();
     updateCartCount();
 }
 
-function removeFromCart(id) {
-    cart = cart.filter(item =>
-        String(item.idMeal) !== String(id)
-    );
 
-    saveData();
-    renderCart();
-    updateCartCount();
-
-    showToast("Item removed from cart!");
-}
-
-/* =========================================
-   PLACE ORDER
-========================================= */
+/* =========================================================
+   11. ORDERS
+========================================================= */
 
 function placeOrder() {
     if (!cart.length) {
-        showToast("Your cart is empty!");
+        showToast("Please add food to your cart.");
         return;
     }
 
-    const total = cart.reduce((sum, item) =>
-        sum + item.price * item.quantity, 0
+    const confirmed = confirm(
+        currentLanguage === "ta"
+            ? "உங்கள் மாதிரி ஆர்டரை உறுதிப்படுத்துகிறீர்களா?"
+            : "Confirm your demo order?"
     );
 
+    if (!confirmed) return;
+
     const order = {
-        id: Date.now(),
-        date: new Date().toLocaleString(),
-        items: [...cart],
-        total,
+        id: "FD" + Date.now(),
+        items: cart.map(item => ({ ...item })),
+        total: getCartTotal(),
+        date: new Date().toISOString(),
         status: "Confirmed"
     };
 
     orders.unshift(order);
-
-    cart = [];
-
     points += 10;
 
-    saveData();
+    saveData(STORAGE.orders, orders);
+    localStorage.setItem(STORAGE.points, String(points));
 
-    updateCartCount();
-    renderCart();
+    cart = [];
+    saveCart();
 
-    showToast("Order placed successfully! 🎉");
+    renderOrders();
+    renderRewards();
+    renderAnalytics();
 
-    updateAnalytics();
+    showToast("Order Placed Successfully!");
+    showPage("orders");
 }
 
-/* =========================================
-   ORDER HISTORY
-========================================= */
-
 function renderOrders() {
-    const container = document.getElementById("orderList");
-
+    const container = $("orderList");
     if (!container) return;
 
     if (!orders.length) {
-        container.innerHTML = "<p>No orders yet. Place your first order!</p>";
+        container.innerHTML = `<p>${tr("No orders yet.")}</p>`;
         return;
     }
 
     container.innerHTML = orders.map(order => `
         <div class="order-card">
-
-            <h3>Order #${order.id}</h3>
-
-            <p>📅 ${escapeHTML(order.date)}</p>
-
-            <p>💰 Total: ₹${order.total}</p>
-
-            <p>📦 Status: ${escapeHTML(order.status)}</p>
-
-            <h4>Items</h4>
+            <h3>Order #${escapeHTML(order.id)}</h3>
+            <p>${tr("Date")}: ${formatDate(order.date)}</p>
+            <p>${tr("Status")}: <strong>${tr(order.status)}</strong></p>
+            <h4>${tr("Menu")}</h4>
 
             ${order.items.map(item => `
                 <p>
-                    ${escapeHTML(item.strMeal)}
+                    ${escapeHTML(translateFoodName(item.strMeal))}
                     × ${item.quantity}
+                    — ₹${getPrice(item) * item.quantity}
                 </p>
             `).join("")}
 
+            <h4>${tr("Total")}: ₹${order.total}</h4>
         </div>
     `).join("");
 }
 
-/* =========================================
-   WISHLIST
-========================================= */
+
+/* =========================================================
+   12. WISHLIST
+========================================================= */
 
 function toggleWishlist(id) {
-    const meal = getMealById(id);
+    const existing = wishlist.find(item => item.idMeal === id);
 
-    if (!meal) return;
-
-    const exists = wishlist.some(item =>
-        String(item.idMeal) === String(id)
-    );
-
-    if (exists) {
-        wishlist = wishlist.filter(item =>
-            String(item.idMeal) !== String(id)
-        );
-
+    if (existing) {
+        wishlist = wishlist.filter(item => item.idMeal !== id);
         showToast("Removed from wishlist!");
     } else {
+        const meal = getMealById(id);
+        if (!meal) return;
+
         wishlist.push({
             ...meal,
             price: getPrice(meal)
         });
 
-        showToast("Added to wishlist! ❤️");
+        showToast("Added to wishlist!");
     }
 
-    saveData();
+    saveData(STORAGE.wishlist, wishlist);
 
     renderWishlist();
     renderMenu();
-    renderHome();
+    renderHomeFoods();
+}
+
+function removeFromWishlist(id) {
+    wishlist = wishlist.filter(item => item.idMeal !== id);
+
+    saveData(STORAGE.wishlist, wishlist);
+
+    renderWishlist();
+    renderMenu();
+    renderHomeFoods();
 }
 
 function renderWishlist() {
-    const container = document.getElementById("wishlistFoods");
-
+    const container = $("wishlistItems");
     if (!container) return;
 
     container.innerHTML = wishlist.length
-        ? wishlist.map(meal => createFoodCard(meal)).join("")
-        : "<p>Your wishlist is empty ❤️</p>";
+        ? wishlist.map(createFoodCard).join("")
+        : `<p>${tr("Your wishlist is empty.")}</p>`;
 }
 
-/* =========================================
-   AI FOOD RECOMMENDATION
-========================================= */
+
+/* =========================================================
+   13. RECOMMENDATION
+========================================================= */
 
 function getRecommendation() {
-    const preference = document.getElementById("moodChoice")?.value;
-    const container = document.getElementById("recommendResult");
+    const mood = $("moodChoice")?.value;
+    const result = $("recommendResult");
 
-    if (!container) return;
+    if (!result) return;
 
-    let filtered = [];
-
-    if (preference === "spicy") {
-        filtered = meals.filter(meal =>
-            /chicken|curry|masala|biryani/i.test(meal.strMeal)
-        );
-    } else if (preference === "sweet") {
-        filtered = meals.filter(meal =>
-            /cake|ice cream|dessert|sweet/i.test(meal.strMeal)
-        );
-    } else {
-        filtered = meals.filter(meal =>
-            /vegetarian|veggie|paneer|dosa|salad/i.test(
-                `${meal.strCategory} ${meal.strMeal}`
-            )
-        );
+    if (!mood) {
+        result.textContent = currentLanguage === "ta"
+            ? "உணவு விருப்பத்தைத் தேர்ந்தெடுக்கவும்."
+            : "Please select your food preference.";
+        return;
     }
 
-    if (!filtered.length) {
-        filtered = meals.slice(0, 3);
-    }
+    const keywords = {
+        spicy: ["chicken", "biryani", "curry", "masala"],
+        sweet: ["cake", "ice cream", "dessert"],
+        healthy: ["fruit", "vegetarian", "salad", "juice"],
+        light: ["juice", "egg", "dosa"],
+        vegetarian: ["paneer", "veg", "dosa", "fruit"]
+    };
 
-    container.innerHTML = filtered.slice(0, 4)
-        .map(createFoodCard)
-        .join("");
+    const selectedKeywords = keywords[mood] || [];
+
+    let recommended = meals.filter(meal =>
+        selectedKeywords.some(keyword =>
+            meal.strMeal.toLowerCase().includes(keyword)
+        )
+    );
+
+    if (!recommended.length) recommended = meals.slice(0, 3);
+
+    result.innerHTML = `
+        <h3>${tr("Recommended Foods")}</h3>
+        <div class="food-grid">
+            ${recommended.slice(0, 3).map(createFoodCard).join("")}
+        </div>
+        <p class="demo-note">
+            ${currentLanguage === "ta"
+                ? "இவை விதிமுறைகளை அடிப்படையாகக் கொண்ட மாதிரி பரிந்துரைகள்."
+                : "These are rule-based demo suggestions, not a real AI model."
+            }
+        </p>
+    `;
 }
 
-/* =========================================
-   GROUP ORDERING
-========================================= */
+
+/* =========================================================
+   14. GROUP ORDERING
+========================================================= */
 
 function addMember() {
-    const groupName = document.getElementById("groupName")?.value.trim();
-    const memberName = document.getElementById("memberName")?.value.trim();
+    const groupName = $("groupName")?.value.trim();
+    const memberName = $("memberName")?.value.trim();
 
     if (!groupName || !memberName) {
-        showToast("Enter group name and member name!");
+        showToast(
+            currentLanguage === "ta"
+                ? "குழு மற்றும் உறுப்பினர் பெயரை உள்ளிடவும்."
+                : "Enter group name and member name."
+        );
         return;
     }
 
     groupMembers.push({
-        groupName,
-        memberName
+        group: groupName,
+        name: memberName,
+        date: new Date().toISOString()
     });
 
-    saveData();
+    saveData(STORAGE.members, groupMembers);
 
-    document.getElementById("memberName").value = "";
+    $("memberName").value = "";
 
     renderGroupMembers();
     showToast("Member added successfully!");
 }
 
 function renderGroupMembers() {
-    const container = document.getElementById("groupResult");
+    const result = $("groupResult");
+    if (!result) return;
 
-    if (!container) return;
+    result.innerHTML = groupMembers.length
+        ? groupMembers.map(member => `
+            <div class="info-card">
+                <h3>${escapeHTML(member.group)}</h3>
+                <p>${tr("Member")}: ${escapeHTML(member.name)}</p>
+            </div>
+        `).join("")
+        : `<p>${currentLanguage === "ta"
+            ? "உறுப்பினர்கள் இன்னும் சேர்க்கப்படவில்லை."
+            : "No group members yet."
+        }</p>`;
+}
 
-    if (!groupMembers.length) {
-        container.innerHTML = "<p>No group members added.</p>";
-        return;
+
+/* =========================================================
+   15. REWARDS
+========================================================= */
+
+function renderRewards() {
+    if ($("pointsBalance")) {
+        $("pointsBalance").textContent = points;
     }
-
-    container.innerHTML = `
-        <h3>Group Members</h3>
-
-        ${groupMembers.map((member, index) => `
-            <p>
-                👤 ${escapeHTML(member.memberName)}
-                — ${escapeHTML(member.groupName)}
-                <button onclick="removeMember(${index})">Remove</button>
-            </p>
-        `).join("")}
-    `;
-}
-
-function removeMember(index) {
-    groupMembers.splice(index, 1);
-
-    saveData();
-    renderGroupMembers();
-}
-
-/* =========================================
-   FOODIE REWARDS
-========================================= */
-
-function updateRewards() {
-    const balance = document.getElementById("pointsBalance");
-
-    if (balance) balance.textContent = points;
 }
 
 function redeemReward() {
-    if (points < 50) {
-        showToast("You need 50 points to redeem!");
+    const rewardCost = 50;
+
+    if (points < rewardCost) {
+        if ($("rewardMessage")) {
+            $("rewardMessage").textContent =
+                currentLanguage === "ta"
+                    ? "இந்த வெகுமதியைப் பெற 50 புள்ளிகள் தேவை."
+                    : "You need 50 points to redeem this reward.";
+        }
+
+        showToast("Not enough points.");
         return;
     }
 
-    points -= 50;
+    points -= rewardCost;
+    localStorage.setItem(STORAGE.points, String(points));
 
-    saveData();
-    updateRewards();
-    updateAnalytics();
+    renderRewards();
+    renderAnalytics();
 
-    const message = document.getElementById("rewardMessage");
-
-    if (message) {
-        message.textContent = "Congratulations! 50 points redeemed! 🎉";
+    if ($("rewardMessage")) {
+        $("rewardMessage").textContent =
+            currentLanguage === "ta"
+                ? "வெகுமதி வெற்றிகரமாகப் பெறப்பட்டது! (மாதிரி)"
+                : "Reward redeemed successfully! (Demo)";
     }
 
-    showToast("Reward redeemed successfully!");
+    showToast("Reward redeemed!");
 }
 
-/* =========================================
-   NUTRITION EXPLORER
-========================================= */
+
+/* =========================================================
+   16. NUTRITION
+========================================================= */
+
+const nutritionData = {
+    "Chicken Biryani": { calories: 450, protein: 24, carbs: 55, fat: 14 },
+    "Veg Fried Rice": { calories: 320, protein: 8, carbs: 52, fat: 9 },
+    "Grilled Chicken": { calories: 280, protein: 35, carbs: 2, fat: 13 },
+    "Chocolate Cake": { calories: 390, protein: 5, carbs: 48, fat: 20 },
+    "Masala Dosa": { calories: 250, protein: 6, carbs: 38, fat: 8 }
+};
 
 function showNutrition() {
-    const input = document.getElementById("nutritionFood");
-    const container = document.getElementById("nutritionResult");
+    const selected = $("nutritionFood")?.value;
+    const result = $("nutritionResult");
 
-    if (!input || !container) return;
+    if (!result) return;
 
-    const name = input.value.trim();
-
-    if (!name) {
-        showToast("Enter a food name!");
+    if (!selected) {
+        result.textContent = currentLanguage === "ta"
+            ? "உணவைத் தேர்ந்தெடுக்கவும்."
+            : "Please select a food.";
         return;
     }
 
-    const food = meals.find(meal =>
-        meal.strMeal.toLowerCase().includes(name.toLowerCase())
-    );
+    const data = nutritionData[selected] || {
+        calories: 300,
+        protein: 12,
+        carbs: 40,
+        fat: 10
+    };
 
-    if (!food) {
-        container.innerHTML = `
-            <h3>${escapeHTML(name)}</h3>
-            <p>Nutrition information is not available for this item.</p>
-        `;
-        return;
-    }
-
-    const category = food.strCategory || "";
-
-    let calories = 250;
-    let protein = 12;
-    let carbs = 30;
-    let fat = 10;
-
-    if (/chicken/i.test(food.strMeal)) {
-        calories = 320;
-        protein = 28;
-        carbs = 25;
-        fat = 12;
-    } else if (/cake|dessert|ice cream/i.test(food.strMeal)) {
-        calories = 350;
-        protein = 5;
-        carbs = 45;
-        fat = 17;
-    } else if (/vegetarian/i.test(category)) {
-        calories = 220;
-        protein = 9;
-        carbs = 35;
-        fat = 7;
-    }
-
-    container.innerHTML = `
-        <h3>${escapeHTML(food.strMeal)}</h3>
-
-        <p>🔥 Approximate Calories: ${calories} kcal</p>
-        <p>💪 Approximate Protein: ${protein} g</p>
-        <p>🍚 Approximate Carbohydrates: ${carbs} g</p>
-        <p>🥑 Approximate Fat: ${fat} g</p>
-
-        <small>
-            These are illustrative estimates, not verified nutritional values.
-            Actual nutrition varies by ingredients and serving size.
-        </small>
+    result.innerHTML = `
+        <h3>${escapeHTML(translateFoodName(selected))}</h3>
+        <div class="analytics-grid">
+            <div class="stat-card">
+                <p>${tr("Calories")}</p>
+                <h2>${data.calories}</h2>
+                <small>kcal</small>
+            </div>
+            <div class="stat-card">
+                <p>${tr("Protein")}</p>
+                <h2>${data.protein}g</h2>
+            </div>
+            <div class="stat-card">
+                <p>${tr("Carbohydrates")}</p>
+                <h2>${data.carbs}g</h2>
+            </div>
+            <div class="stat-card">
+                <p>${tr("Fat")}</p>
+                <h2>${data.fat}g</h2>
+            </div>
+        </div>
+        <p class="demo-note">
+            ${currentLanguage === "ta"
+                ? "இவை மாதிரி ஊட்டச்சத்து மதிப்புகள் மட்டுமே. உண்மையான மதிப்புகள் மாறுபடலாம்."
+                : "Approximate sample values only. Actual nutrition varies."
+            }
+        </p>
     `;
 }
 
-/* =========================================
-   SCRATCH AND WIN
-========================================= */
+
+/* =========================================================
+   17. SCRATCH & WIN
+========================================================= */
 
 function scratchWin() {
-    const prizes = [
-        "🎉 You won 10 Foodie Points!",
-        "🍔 You won a food surprise!",
-        "⭐ You won 5 Foodie Points!",
-        "🎁 Better luck next time!",
-        "🏆 You won 20 Foodie Points!"
-    ];
+    const today = new Date().toDateString();
+    const previousDate = localStorage.getItem(STORAGE.scratchDate);
 
-    const prize = prizes[Math.floor(Math.random() * prizes.length)];
+    if (previousDate === today) {
+        if ($("scratchMessage")) {
+            $("scratchMessage").textContent =
+                currentLanguage === "ta"
+                    ? "இன்றைய விளையாட்டை ஏற்கனவே விளையாடிவிட்டீர்கள். நாளை மீண்டும் முயற்சிக்கவும்!"
+                    : "You have already played today. Try again tomorrow!";
+        }
 
-    const prizeElement = document.getElementById("scratchPrize");
-    const message = document.getElementById("scratchMessage");
-
-    if (prizeElement) prizeElement.textContent = prize;
-    if (message) message.textContent = "Thanks for playing FOODIE!";
-
-    const earned = prize.match(/(\d+) Foodie Points/);
-
-    if (earned) {
-        points += Number(earned[1]);
-        saveData();
-        updateAnalytics();
+        showToast(
+            currentLanguage === "ta"
+                ? "இன்றைய வாய்ப்பு முடிந்தது."
+                : "Daily play limit reached."
+        );
+        return;
     }
 
-    showToast("Your surprise is ready! 🎁");
+    const rewards = [
+        { text: "5 points", points: 5 },
+        { text: "10 points", points: 10 },
+        { text: "15 points", points: 15 },
+        { text: "Better luck next time!", points: 0 }
+    ];
+
+    const selected = rewards[Math.floor(Math.random() * rewards.length)];
+
+    points += selected.points;
+
+    localStorage.setItem(STORAGE.points, String(points));
+    localStorage.setItem(STORAGE.scratchDate, today);
+
+    if ($("scratchPrize")) {
+        $("scratchPrize").textContent =
+            currentLanguage === "ta"
+                ? selected.points > 0
+                    ? `${selected.points} புள்ளிகள் வென்றீர்கள்!`
+                    : "அடுத்த முறை முயற்சிக்கவும்!"
+                : selected.text;
+    }
+
+    if ($("scratchMessage")) {
+        $("scratchMessage").textContent =
+            currentLanguage === "ta"
+                ? "விளையாடியதற்கு நன்றி! நாளை மீண்டும் வாருங்கள்."
+                : "Thanks for playing! Come back tomorrow.";
+    }
+
+    renderRewards();
+    renderAnalytics();
+
+    showToast(
+        currentLanguage === "ta"
+            ? "விளையாட்டு முடிந்தது!"
+            : "Thanks for playing!"
+    );
 }
 
-/* =========================================
-   SMART PANTRY
-========================================= */
+
+/* =========================================================
+   18. SMART PANTRY
+========================================================= */
 
 function addPantry() {
-    const nameInput = document.getElementById("pantryName");
-    const expiryInput = document.getElementById("pantryExpiry");
-
-    const name = nameInput?.value.trim();
-    const expiry = expiryInput?.value;
+    const name = $("pantryName")?.value.trim();
+    const expiry = $("pantryExpiry")?.value;
 
     if (!name || !expiry) {
-        showToast("Enter food name and expiry date!");
+        showToast(
+            currentLanguage === "ta"
+                ? "உணவுப் பெயர் மற்றும் காலாவதி தேதியை உள்ளிடவும்."
+                : "Enter food name and expiry date."
+        );
+        return;
+    }
+
+    const expiryDate = new Date(expiry + "T23:59:59");
+
+    if (Number.isNaN(expiryDate.getTime())) {
+        showToast("Enter a valid expiry date.");
         return;
     }
 
@@ -911,170 +1237,196 @@ function addPantry() {
         expiry
     });
 
-    saveData();
+    saveData(STORAGE.pantry, pantry);
 
-    nameInput.value = "";
-    expiryInput.value = "";
+    $("pantryName").value = "";
+    $("pantryExpiry").value = "";
 
     renderPantry();
     showToast("Pantry item added!");
 }
 
-function renderPantry() {
-    const container = document.getElementById("pantryList");
+function deletePantry(id) {
+    pantry = pantry.filter(item => item.id !== id);
+    saveData(STORAGE.pantry, pantry);
+    renderPantry();
+}
 
+function renderPantry() {
+    const container = $("pantryList");
     if (!container) return;
 
     if (!pantry.length) {
-        container.innerHTML = "<p>Your pantry is empty.</p>";
+        container.innerHTML = `<p>${currentLanguage === "ta"
+            ? "சமையலறைப் பட்டியல் காலியாக உள்ளது."
+            : "Your pantry is empty."
+        }</p>`;
         return;
     }
 
     container.innerHTML = pantry.map(item => {
-        const expiryDate = new Date(item.expiry + "T00:00:00");
-        const today = new Date();
+        const daysLeft = Math.ceil(
+            (new Date(item.expiry + "T23:59:59") - new Date()) /
+            (1000 * 60 * 60 * 24)
+        );
 
-        today.setHours(0, 0, 0, 0);
+        let status = "Fresh";
 
-        const expired = expiryDate < today;
+        if (daysLeft < 0) status = "Expired";
+        else if (daysLeft <= 3) status = "Expiring soon";
 
         return `
             <div class="pantry-item">
-
                 <strong>${escapeHTML(item.name)}</strong>
-
-                <p>Expiry Date: ${escapeHTML(item.expiry)}</p>
-
-                <p>${expired ? "⚠️ Expired" : "✅ Not expired"}</p>
-
-                <button onclick="removePantry(${item.id})">
-                    Remove
+                <p>${tr("Expiry")}: ${escapeHTML(item.expiry)}</p>
+                <p>${tr("Status")}: ${tr(status)}</p>
+                <button onclick="deletePantry(${Number(item.id)})">
+                    ${tr("Remove")}
                 </button>
-
             </div>
         `;
     }).join("");
 }
 
-function removePantry(id) {
-    pantry = pantry.filter(item => item.id !== id);
 
-    saveData();
-    renderPantry();
-}
-
-/* =========================================
-   TABLE RESERVATION
-========================================= */
+/* =========================================================
+   19. TABLE RESERVATION
+========================================================= */
 
 function reserveTable() {
-    const name = document.getElementById("guestName")?.value.trim();
-    const guests = Number(document.getElementById("guestCount")?.value);
-    const date = document.getElementById("bookingDate")?.value;
-    const time = document.getElementById("bookingTime")?.value;
+    const name = $("guestName")?.value.trim();
+    const guests = Number($("guestCount")?.value);
+    const date = $("bookingDate")?.value;
+    const time = $("bookingTime")?.value;
+    const result = $("bookingResult");
 
-    if (!name || !guests || guests < 1 || !date || !time) {
-        showToast("Please fill all reservation details!");
+    if (!name || !date || !time || !guests) {
+        showToast(
+            currentLanguage === "ta"
+                ? "அனைத்து விவரங்களையும் நிரப்பவும்."
+                : "Please complete all reservation details."
+        );
         return;
     }
 
-    const selectedDate = new Date(date + "T00:00:00");
-    const today = new Date();
-
-    today.setHours(0, 0, 0, 0);
-
-    if (selectedDate < today) {
-        showToast("Please select a future date!");
+    if (!Number.isInteger(guests) || guests < 1 || guests > 20) {
+        showToast(
+            currentLanguage === "ta"
+                ? "விருந்தினர்களின் எண்ணிக்கை 1 முதல் 20 வரை இருக்க வேண்டும்."
+                : "Guest count must be between 1 and 20."
+        );
         return;
     }
 
-    if (time < "10:00" || time > "22:00") {
-        showToast("Restaurant hours are 10 AM to 10 PM.");
+    const bookingDateTime = new Date(`${date}T${time}`);
+
+    if (
+        Number.isNaN(bookingDateTime.getTime()) ||
+        bookingDateTime <= new Date()
+    ) {
+        showToast(
+            currentLanguage === "ta"
+                ? "எதிர்கால தேதியையும் நேரத்தையும் தேர்ந்தெடுக்கவும்."
+                : "Choose a valid future date and time."
+        );
         return;
     }
 
-    const booking = {
+    const [hours, minutes] = time.split(":").map(Number);
+    const totalMinutes = hours * 60 + minutes;
+
+    if (totalMinutes < 600 || totalMinutes > 1320) {
+        showToast(
+            currentLanguage === "ta"
+                ? "காலை 10 மணி முதல் இரவு 10 மணி வரை மட்டுமே முன்பதிவு செய்யலாம்."
+                : "Reservation time must be between 10 AM and 10 PM."
+        );
+        return;
+    }
+
+    reservations.push({
         id: Date.now(),
         name,
         guests,
         date,
-        time
-    };
+        time,
+        status: "Pending"
+    });
 
-    reservations.push(booking);
-
-    saveData();
-
-    document.getElementById("guestName").value = "";
-    document.getElementById("guestCount").value = "";
-
-    const result = document.getElementById("bookingResult");
+    saveData(STORAGE.reservations, reservations);
 
     if (result) {
-        result.textContent = "Reservation request recorded successfully! 🎉";
+        result.textContent = currentLanguage === "ta"
+            ? "மாதிரி முன்பதிவு வெற்றிகரமாக சமர்ப்பிக்கப்பட்டது!"
+            : "Demo reservation submitted successfully!";
     }
 
     renderReservations();
+    showToast("Reservation submitted!");
+}
 
-    showToast("Reservation saved!");
+function deleteReservation(id) {
+    reservations = reservations.filter(item => item.id !== id);
+    saveData(STORAGE.reservations, reservations);
+    renderReservations();
 }
 
 function renderReservations() {
-    const container = document.getElementById("bookingList");
-
+    const container = $("bookingList");
     if (!container) return;
 
     if (!reservations.length) {
-        container.innerHTML = "<p>No reservations yet.</p>";
+        container.innerHTML = `<p>${currentLanguage === "ta"
+            ? "முன்பதிவுகள் எதுவும் இல்லை."
+            : "No reservations yet."
+        }</p>`;
         return;
     }
 
-    container.innerHTML = reservations.map(booking => `
+    container.innerHTML = reservations.map(item => `
         <div class="booking-item">
-
-            <h3>🍴 Table Reservation</h3>
-
-            <p>Name: ${escapeHTML(booking.name)}</p>
-            <p>Guests: ${booking.guests}</p>
-            <p>Date: ${escapeHTML(booking.date)}</p>
-            <p>Time: ${escapeHTML(booking.time)}</p>
-
-            <button onclick="cancelReservation(${booking.id})">
-                Cancel
+            <h3>${escapeHTML(item.name)}</h3>
+            <p>${tr("Guests")}: ${item.guests}</p>
+            <p>${tr("Date")}: ${escapeHTML(item.date)}</p>
+            <p>${tr("Time")}: ${escapeHTML(item.time)}</p>
+            <p>${tr("Status")}: ${tr(item.status)}</p>
+            <button onclick="deleteReservation(${Number(item.id)})">
+                ${currentLanguage === "ta" ? "ரத்து செய்" : "Cancel"}
             </button>
-
         </div>
     `).join("");
 }
 
-function cancelReservation(id) {
-    reservations = reservations.filter(item => item.id !== id);
 
-    saveData();
-    renderReservations();
-
-    showToast("Reservation removed.");
-}
-
-/* =========================================
-   SCHEDULED ORDERS
-========================================= */
+/* =========================================================
+   20. SCHEDULED ORDERS
+========================================================= */
 
 function addSchedule() {
-    const food = document.getElementById("scheduledFood")?.value.trim();
-    const date = document.getElementById("scheduledDate")?.value;
-    const time = document.getElementById("scheduledTime")?.value;
+    const food = $("scheduledFood")?.value.trim();
+    const date = $("scheduledDate")?.value;
+    const time = $("scheduledTime")?.value;
 
     if (!food || !date || !time) {
-        showToast("Fill all schedule details!");
+        showToast(
+            currentLanguage === "ta"
+                ? "உணவு, தேதி மற்றும் நேரத்தை உள்ளிடவும்."
+                : "Enter food, date and time."
+        );
         return;
     }
 
-    const selectedDate = new Date(date + "T" + time);
-    const now = new Date();
+    const scheduledDate = new Date(`${date}T${time}`);
 
-    if (selectedDate <= now) {
-        showToast("Choose a future date and time!");
+    if (
+        Number.isNaN(scheduledDate.getTime()) ||
+        scheduledDate <= new Date()
+    ) {
+        showToast(
+            currentLanguage === "ta"
+                ? "சரியான எதிர்கால நேரத்தைத் தேர்ந்தெடுக்கவும்."
+                : "Choose a valid future schedule."
+        );
         return;
     }
 
@@ -1085,296 +1437,391 @@ function addSchedule() {
         time
     });
 
-    saveData();
+    saveData(STORAGE.schedules, schedules);
 
-    document.getElementById("scheduledFood").value = "";
+    $("scheduledFood").value = "";
+    $("scheduledDate").value = "";
+    $("scheduledTime").value = "";
 
     renderSchedules();
-    showToast("Order scheduled successfully!");
+    showToast("Schedule saved!");
+}
+
+function deleteSchedule(id) {
+    schedules = schedules.filter(item => item.id !== id);
+    saveData(STORAGE.schedules, schedules);
+    renderSchedules();
 }
 
 function renderSchedules() {
-    const container = document.getElementById("scheduleList");
-
+    const container = $("scheduleList");
     if (!container) return;
 
     if (!schedules.length) {
-        container.innerHTML = "<p>No scheduled orders.</p>";
+        container.innerHTML = `<p>${currentLanguage === "ta"
+            ? "திட்டமிட்ட ஆர்டர்கள் எதுவும் இல்லை."
+            : "No scheduled orders yet."
+        }</p>`;
         return;
     }
 
     container.innerHTML = schedules.map(item => `
         <div class="schedule-item">
-
-            <h3>🕒 ${escapeHTML(item.food)}</h3>
-
-            <p>📅 ${escapeHTML(item.date)}</p>
-            <p>⏰ ${escapeHTML(item.time)}</p>
-
-            <button onclick="removeSchedule(${item.id})">
-                Cancel Schedule
+            <h3>${escapeHTML(item.food)}</h3>
+            <p>${tr("Date")}: ${escapeHTML(item.date)}</p>
+            <p>${tr("Time")}: ${escapeHTML(item.time)}</p>
+            <p>
+                ${currentLanguage === "ta"
+                    ? "நினைவூட்டல் உள்ளூரில் சேமிக்கப்பட்டுள்ளது."
+                    : "Reminder saved locally."
+                }
+            </p>
+            <button onclick="deleteSchedule(${Number(item.id)})">
+                ${tr("Remove")}
             </button>
-
         </div>
     `).join("");
 }
 
-function removeSchedule(id) {
-    schedules = schedules.filter(item => item.id !== id);
 
-    saveData();
-    renderSchedules();
+/* =========================================================
+   21. ANALYTICS
+========================================================= */
 
-    showToast("Scheduled order removed!");
-}
-
-/* =========================================
-   ANALYTICS DASHBOARD
-========================================= */
-
-function updateAnalytics() {
+function renderAnalytics() {
     const totalOrders = orders.length;
 
-    const totalSpend = orders.reduce((sum, order) =>
-        sum + order.total, 0
+    const totalSpend = orders.reduce(
+        (sum, order) => sum + Number(order.total || 0),
+        0
     );
 
-    const totalItems = orders.reduce((sum, order) =>
-        sum + order.items.reduce((itemSum, item) =>
-            itemSum + item.quantity, 0
-        ), 0
+    const totalItems = orders.reduce(
+        (sum, order) => sum + order.items.reduce(
+            (count, item) => count + Number(item.quantity || 0),
+            0
+        ),
+        0
     );
 
-    const orderElement = document.getElementById("statOrders");
-    const spendElement = document.getElementById("statSpend");
-    const itemsElement = document.getElementById("statItems");
-    const pointsElement = document.getElementById("statPoints");
-
-    if (orderElement) orderElement.textContent = totalOrders;
-    if (spendElement) spendElement.textContent = `₹${totalSpend}`;
-    if (itemsElement) itemsElement.textContent = totalItems;
-    if (pointsElement) pointsElement.textContent = points;
+    if ($("statOrders")) $("statOrders").textContent = totalOrders;
+    if ($("statSpend")) $("statSpend").textContent = `₹${totalSpend}`;
+    if ($("statItems")) $("statItems").textContent = totalItems;
+    if ($("statPoints")) $("statPoints").textContent = points;
 }
 
-/* =========================================
-   FOODIE CHATBOT
-========================================= */
+
+/* =========================================================
+   22. CHATBOT
+========================================================= */
 
 function sendChat() {
-    const input = document.getElementById("chatInput");
-    const container = document.getElementById("chatMessages");
+    const input = $("chatInput");
+    const messages = $("chatMessages");
 
-    if (!input || !container) return;
+    if (!input || !messages) return;
 
     const message = input.value.trim();
-
     if (!message) return;
 
-    container.innerHTML += `
-        <div class="user-message">
-            ${escapeHTML(message)}
-        </div>
-    `;
-
-    const reply = getChatbotReply(message);
-
-    container.innerHTML += `
-        <div class="bot-message">
-            <b>FOODIE:</b> ${escapeHTML(reply)}
-        </div>
-    `;
+    const userMessage = document.createElement("div");
+    userMessage.className = "user-message";
+    userMessage.textContent = message;
+    messages.appendChild(userMessage);
 
     input.value = "";
 
-    container.scrollTop = container.scrollHeight;
+    const botMessage = document.createElement("div");
+    botMessage.className = "bot-message";
+    botMessage.textContent = getBotReply(message);
+    messages.appendChild(botMessage);
+
+    messages.scrollTop = messages.scrollHeight;
 }
 
-function getChatbotReply(message) {
+function getBotReply(message) {
     const text = message.toLowerCase();
 
     if (text.includes("hello") || text.includes("hi")) {
-        return "Hello! Welcome to FOODIE. How can I help you?";
+        return tr("Hello! Welcome to FOODIE. How can I help you?");
     }
 
     if (text.includes("menu") || text.includes("food")) {
-        return "You can explore all our delicious foods in the Explore Foods section!";
+        return tr("You can explore our Menu page to find delicious foods!");
     }
 
-    if (text.includes("biryani")) {
-        const biryani = meals.find(item =>
-            /biryani/i.test(item.strMeal)
-        );
-
-        return biryani
-            ? `${biryani.strMeal} costs approximately ₹${getPrice(biryani)}.`
-            : "Please check our menu for biryani options.";
-    }
-
-    if (text.includes("cart")) {
-        return `You currently have ${cart.length} different food items in your cart.`;
+    if (text.includes("price")) {
+        return tr("Food prices are displayed on each food card.");
     }
 
     if (text.includes("order")) {
-        return `You have placed ${orders.length} orders so far.`;
+        return currentLanguage === "ta"
+            ? "உணவுகளை கூடையில் சேர்த்து மாதிரி ஆர்டரைச் செய்யலாம்."
+            : "Add your favourite foods to the cart and place your demo order.";
     }
 
-    if (text.includes("reservation") || text.includes("table")) {
-        return "You can reserve a table using our Reservation section.";
+    if (text.includes("cart")) {
+        return tr("Open your Cart page to view and manage selected foods.");
     }
 
-    if (text.includes("location") || text.includes("address")) {
-        return "FOODIE Spice Garden is located in Gandhipuram, Coimbatore.";
-    }
-
-    if (text.includes("time") || text.includes("open")) {
-        return "Our demo restaurant opening hours are 10 AM to 10 PM.";
+    if (text.includes("delivery")) {
+        return tr("This is a student demo project. Real delivery is not connected.");
     }
 
     if (text.includes("thank")) {
-        return "You're welcome! Happy eating! 😊";
+        return currentLanguage === "ta"
+            ? "நன்றி! FOODIE-ஐ பயன்படுத்தியதற்கு மகிழ்ச்சி."
+            : "You're welcome! Thank you for using FOODIE.";
     }
 
-    if (text.includes("price") || text.includes("cost")) {
-        return "Select a food from our menu to view its approximate price.";
-    }
-
-    return "I can help with menu, food prices, cart, orders, reservations and restaurant location!";
+    return tr("Thanks for your message! Explore our Menu, Cart and other FOODIE features.");
 }
 
-/* =========================================
-   RESTAURANT LOCATOR
-========================================= */
 
-function getDirections() {
-    const destination = encodeURIComponent(
-        "Gandhipuram, Coimbatore, Tamil Nadu, India"
-    );
-
-    window.open(
-        `https://www.google.com/maps/search/?api=1&query=${destination}`,
-        "_blank"
-    );
-}
+/* =========================================================
+   23. RESTAURANT LOCATOR
+========================================================= */
 
 function searchMap() {
-    const input = document.getElementById("mapPlace");
-    const status = document.getElementById("mapStatus");
-    const frame = document.getElementById("mapFrame");
-
-    const place = input?.value.trim();
+    const place = $("mapPlace")?.value.trim();
+    const status = $("mapStatus");
+    const frame = $("mapFrame");
 
     if (!place) {
-        showToast("Enter a location!");
+        showToast(
+            currentLanguage === "ta"
+                ? "இடத்தின் பெயரை உள்ளிடவும்."
+                : "Enter a location."
+        );
         return;
     }
-
-    const query = encodeURIComponent(place + ", Coimbatore, India");
 
     if (frame) {
         frame.src =
-            `https://www.openstreetmap.org/export/embed.html?search=${query}`;
+            "https://www.openstreetmap.org/export/embed.html?search=" +
+            encodeURIComponent(place);
     }
 
     if (status) {
-        status.textContent = `Searching map for: ${place}`;
+        status.textContent = currentLanguage === "ta"
+            ? `தேடப்படும் இடம்: ${place}`
+            : `Showing map search for: ${place}`;
     }
 }
 
-/* =========================================
-   FOOD COMPARATOR
-========================================= */
+function getDirections() {
+    const place = $("mapPlace")?.value.trim();
 
-function populateComparator() {
-    const selectA = document.getElementById("foodA");
-    const selectB = document.getElementById("foodB");
-
-    if (!selectA || !selectB) return;
-
-    const options = meals.map(meal => `
-        <option value="${escapeHTML(meal.idMeal)}">
-            ${escapeHTML(meal.strMeal)}
-        </option>
-    `).join("");
-
-    selectA.innerHTML = options;
-    selectB.innerHTML = options;
-
-    if (meals.length > 1) {
-        selectB.selectedIndex = 1;
-    }
-}
-
-function compareFood() {
-    const idA = document.getElementById("foodA")?.value;
-    const idB = document.getElementById("foodB")?.value;
-
-    const container = document.getElementById("compareResult");
-
-    if (!container) return;
-
-    const foodA = getMealById(idA);
-    const foodB = getMealById(idB);
-
-    if (!foodA || !foodB) {
-        container.innerHTML = "<p>Select two foods to compare.</p>";
+    if (!place) {
+        showToast(
+            currentLanguage === "ta"
+                ? "முதலில் செல்ல வேண்டிய இடத்தை உள்ளிடவும்."
+                : "Enter a destination first."
+        );
         return;
     }
 
-    container.innerHTML = `
+    const url =
+        "https://www.google.com/maps/search/?api=1&query=" +
+        encodeURIComponent(place);
+
+    window.open(url, "_blank", "noopener,noreferrer");
+}
+
+
+/* =========================================================
+   24. FOOD COMPARATOR
+========================================================= */
+
+function populateFoodOptions() {
+    ["foodA", "foodB"].forEach(id => {
+        const select = $(id);
+        if (!select) return;
+
+        const previousValue = select.value;
+
+        select.innerHTML = `
+            <option value="">
+                ${currentLanguage === "ta"
+                    ? "உணவைத் தேர்ந்தெடுக்கவும்"
+                    : "Select food"
+                }
+            </option>
+
+            ${meals.map(meal => `
+                <option value="${escapeHTML(meal.idMeal)}">
+                    ${escapeHTML(translateFoodName(meal.strMeal))}
+                </option>
+            `).join("")}
+        `;
+
+        if (meals.some(meal => meal.idMeal === previousValue)) {
+            select.value = previousValue;
+        }
+    });
+}
+
+function compareFood() {
+    const foodA = $("foodA")?.value;
+    const foodB = $("foodB")?.value;
+    const result = $("compareResult");
+
+    if (!result) return;
+
+    if (!foodA || !foodB) {
+        result.textContent = currentLanguage === "ta"
+            ? "ஒப்பிட இரண்டு உணவுகளைத் தேர்ந்தெடுக்கவும்."
+            : "Select two foods to compare.";
+        return;
+    }
+
+    if (foodA === foodB) {
+        result.textContent = currentLanguage === "ta"
+            ? "இரண்டு வெவ்வேறு உணவுகளைத் தேர்ந்தெடுக்கவும்."
+            : "Please select two different foods.";
+        return;
+    }
+
+    const first = getMealById(foodA);
+    const second = getMealById(foodB);
+
+    if (!first || !second) {
+        result.textContent = currentLanguage === "ta"
+            ? "உணவு விவரங்கள் கிடைக்கவில்லை."
+            : "Food information not available.";
+        return;
+    }
+
+    const firstPrice = getPrice(first);
+    const secondPrice = getPrice(second);
+
+    result.innerHTML = `
         <div class="info-grid">
-
             <div class="info-card">
-                <h3>${escapeHTML(foodA.strMeal)}</h3>
-                <p>Category: ${escapeHTML(foodA.strCategory || "N/A")}</p>
-                <p>Area: ${escapeHTML(foodA.strArea || "N/A")}</p>
-                <h3>₹${getPrice(foodA)}</h3>
+                <h3>${escapeHTML(translateFoodName(first.strMeal))}</h3>
+                <p>${escapeHTML(translateCategory(first.strCategory))}</p>
+                <h3>₹${firstPrice}</h3>
             </div>
 
             <div class="info-card">
-                <h3>${escapeHTML(foodB.strMeal)}</h3>
-                <p>Category: ${escapeHTML(foodB.strCategory || "N/A")}</p>
-                <p>Area: ${escapeHTML(foodB.strArea || "N/A")}</p>
-                <h3>₹${getPrice(foodB)}</h3>
+                <h3>${escapeHTML(translateFoodName(second.strMeal))}</h3>
+                <p>${escapeHTML(translateCategory(second.strCategory))}</p>
+                <h3>₹${secondPrice}</h3>
             </div>
-
         </div>
 
-        <p>
+        <h3 style="margin-top:20px;">
             ${
-                getPrice(foodA) < getPrice(foodB)
-                    ? `${escapeHTML(foodA.strMeal)} has the lower demo price.`
-                    : getPrice(foodA) > getPrice(foodB)
-                        ? `${escapeHTML(foodB.strMeal)} has the lower demo price.`
-                        : "Both foods have the same demo price."
+                firstPrice < secondPrice
+                    ? currentLanguage === "ta"
+                        ? `${escapeHTML(translateFoodName(first.strMeal))} குறைந்த விலையில் உள்ளது.`
+                        : `${escapeHTML(first.strMeal)} is less expensive.`
+                    : secondPrice < firstPrice
+                        ? currentLanguage === "ta"
+                            ? `${escapeHTML(translateFoodName(second.strMeal))} குறைந்த விலையில் உள்ளது.`
+                            : `${escapeHTML(second.strMeal)} is less expensive.`
+                        : currentLanguage === "ta"
+                            ? "இரண்டு உணவுகளும் ஒரே விலையில் உள்ளன."
+                            : "Both foods have the same price."
+            }
+        </h3>
+
+        <p class="demo-note">
+            ${currentLanguage === "ta"
+                ? "இவை மாதிரி விலைகள் மட்டுமே."
+                : "Prices are illustrative demo prices."
             }
         </p>
     `;
 }
 
-/* =========================================
-   INITIALIZE WEBSITE
-========================================= */
+
+/* =========================================================
+   25. PRIVACY POLICY AND TERMS PAGE SUPPORT
+========================================================= */
+
+function initializePolicyPages() {
+    // These pages are static informational pages.
+    // Navigation is handled by showPage("privacy") and showPage("terms").
+
+    const privacyPage = $("privacy");
+    const termsPage = $("terms");
+
+    if (privacyPage) {
+        privacyPage.setAttribute("aria-label", "Privacy Policy");
+    }
+
+    if (termsPage) {
+        termsPage.setAttribute("aria-label", "Terms and Conditions");
+    }
+}
+
+
+/* =========================================================
+   26. FOOTER NAVIGATION
+========================================================= */
+
+function initializeFooterNavigation() {
+    document.querySelectorAll("[data-page-link]").forEach(link => {
+        link.addEventListener("click", () => {
+            const pageId = link.dataset.pageLink;
+            if (pageId) showPage(pageId);
+        });
+    });
+}
+
+
+/* =========================================================
+   27. INITIALIZATION
+========================================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    if (localStorage.getItem("foodie_theme") === "dark") {
-        document.body.classList.add("dark-mode");
-    }
+    currentLanguage =
+        localStorage.getItem(STORAGE.language) || "en";
+
+    loadTheme();
 
     updateCartCount();
-    updateRewards();
-    updateAnalytics();
 
+    renderCart();
+    renderWishlist();
+    renderOrders();
+    renderRewards();
+    renderAnalytics();
     renderGroupMembers();
     renderPantry();
     renderReservations();
     renderSchedules();
-    renderOrders();
-    renderCart();
-    renderWishlist();
+
+    applyLanguage();
+
+    initializeSidebar();
+    initializeFooterNavigation();
+    initializePolicyPages();
 
     loadFoods();
 
-    console.log("FOODIE Website Initialized Successfully! 🍽️");
+    $("menuSearch")?.addEventListener("keydown", event => {
+        if (event.key === "Enter") searchFood();
+    });
 
+    $("menuSearch2")?.addEventListener("input", syncSearch);
+
+    $("chatInput")?.addEventListener("keydown", event => {
+        if (event.key === "Enter") sendChat();
+    });
+
+    const today = new Date().toLocaleDateString("en-CA");
+
+    ["bookingDate", "scheduledDate"].forEach(id => {
+        if ($(id)) $(id).min = today;
+    });
+
+    console.log("FOODIE initialized successfully!");
 });
+
+
+/* =========================================================
+   END OF FOODIE JAVASCRIPT
+========================================================= */
